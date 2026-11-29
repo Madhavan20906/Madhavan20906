@@ -42,5 +42,5 @@ for (const f of svgs) {
 if (total > 600 * 1024) errors.push(`SVGs total ${(total / 1024).toFixed(0)} KB (budget 600 KB)`);
 
 console.log(`${imgs.length} images, ${local.length} local refs, ${new Set(remote).size} links, ${svgs.length} SVGs, ${(total / 1024).toFixed(0)} KB`);
-if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+if (errors.length) { console.error(errors.map((e) => (process.env.GITHUB_ACTIONS ? `::error::${e}` : e)).join('\n')); process.exit(1); }
 console.log('check passed');
