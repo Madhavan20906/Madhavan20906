@@ -1,9 +1,9 @@
 {
- "stamp": "2026-11-29 13:00 UTC",
+ "stamp": "2026-11-29 23:00 UTC",
  "data": {
   "now": {
    "name": "Tandem",
-   "desc": "Measured routing for hybrid AI apps. Tandem Studio probes Gemini Nano vs cloud, compiles an evidence-backed routing policy, and ships it via Firebase Remote Config. Tandem Guard redacts sensitive identifiers before any cloud call. Every decision is hash-chained. Built with Firebase AI Logic for #BuildHybridAI 2026.",
+   "desc": "Measured on-device vs cloud AI routing, built on Firebase AI Logic. Tandem races Gemini Nano against the cloud on identical tasks, compiles an evidence-backed routing policy shipped via Remote Config, and routes each request by it. Tandem Guard keeps sensitive data on-device; every decision gets a SHA-256 receipt.",
    "lang": "TypeScript",
    "pushed": "2026-11-29"
   },
