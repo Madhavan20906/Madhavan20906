@@ -2,8 +2,9 @@
   "name": "madhavan20906-profile",
   "version": "1.0.0",
   "scripts": {
-    "build": "node scripts/build-assets.mjs",
-    "check": "node scripts/check.mjs"
+    "build": "node scripts/build-static.mjs",
+    "live": "node scripts/build-live.mjs",
+    "check": "node scripts/build-static.mjs --check && node scripts/check.mjs"
   },
   "repository": {
     "type": "git",
@@ -17,6 +18,7 @@
   "devDependencies": {
     "@fontsource/inter-tight": "5.1.1",
     "@fontsource/jetbrains-mono": "5.1.2",
+    "@fontsource/space-grotesk": "5.1.1",
     "opentype.js": "1.3.4"
   },
   "private": true
