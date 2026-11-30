@@ -1,5 +1,5 @@
 {
- "stamp": "2026-11-29 23:00 UTC",
+ "stamp": "2026-11-30 05:00 UTC",
  "data": {
   "now": {
    "name": "Tandem",
@@ -8,12 +8,12 @@
    "pushed": "2026-11-29"
   },
   "week": {
-   "commits": 162,
+   "commits": 157,
    "repos": 2,
    "langs": [
     [
      "TypeScript",
-     148
+     143
     ],
     [
      "Python",
@@ -242,7 +242,7 @@
    },
    {
     "day": "2026-11-29",
-    "n": 28
+    "n": 31
    }
   ]
  }
