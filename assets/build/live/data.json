@@ -1,19 +1,19 @@
 {
- "stamp": "2026-11-30 18:00 UTC",
+ "stamp": "2026-12-01 13:00 UTC",
  "data": {
   "now": {
-   "name": "Tandem",
-   "desc": "Measured on-device vs cloud AI routing, built on Firebase AI Logic. Tandem races Gemini Nano against the cloud on identical tasks, compiles an evidence-backed routing policy shipped via Remote Config, and routes each request by it. Tandem Guard keeps sensitive data on-device; every decision gets a SHA-256 receipt.",
+   "name": "Untracked-Daily",
+   "desc": "Fresh snow. One run. Find the line nobody took. A daily powder-line puzzle for Reddit (Devvit Web) where every rider's tracks change the best line for everyone after them.",
    "lang": "TypeScript",
-   "pushed": "2026-11-29"
+   "pushed": "2026-12-01"
   },
   "week": {
-   "commits": 157,
-   "repos": 2,
+   "commits": 172,
+   "repos": 4,
    "langs": [
     [
      "TypeScript",
-     143
+     158
     ],
     [
      "Python",
@@ -23,16 +23,16 @@
   },
   "shipped": [
    {
+    "name": "Tiltyard",
+    "created": "2026-12-01"
+   },
+   {
+    "name": "Untracked-Daily",
+    "created": "2026-12-01"
+   },
+   {
     "name": "Verity",
     "created": "2026-11-27"
-   },
-   {
-    "name": "Tandem",
-    "created": "2026-11-22"
-   },
-   {
-    "name": "Deskmate",
-    "created": "2026-11-09"
    }
   ],
   "weeks": [
@@ -218,7 +218,7 @@
    },
    {
     "day": "2026-10-18",
-    "n": 4
+    "n": 0
    },
    {
     "day": "2026-10-25",
@@ -242,7 +242,7 @@
    },
    {
     "day": "2026-11-29",
-    "n": 33
+    "n": 52
    }
   ]
  }
