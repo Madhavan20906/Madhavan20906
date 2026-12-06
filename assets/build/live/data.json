@@ -1,25 +1,25 @@
 {
- "stamp": "2026-12-06 05:00 UTC",
+ "stamp": "2026-12-06 15:00 UTC",
  "data": {
   "now": {
-   "name": "Untracked-Powder",
-   "desc": "Fresh snow. One run. Find the line nobody took. A daily powder-line puzzle for Reddit (Devvit Web) where every rider's tracks change the best line for everyone after them.",
+   "name": "Tiltyard-Daily",
+   "desc": "Tiltyard Daily: a daily tilt-maze puzzle for Reddit, built on Devvit Web. Swipe to tilt and every marble rolls at once; sink each in its matching hole in the fewest tilts. Solver-proven par, server-verified scores and hints, a Mon–Sun difficulty ramp, streak flair, pinned results, snoovatars, live solves and community-built boards.",
    "lang": "TypeScript",
    "pushed": "2026-12-06"
   },
   "week": {
-   "commits": 126,
+   "commits": 225,
    "repos": 4,
    "langs": [
     [
      "TypeScript",
-     126
+     225
     ]
    ]
   },
   "shipped": [
    {
-    "name": "Tiltyard",
+    "name": "Tiltyard-Daily",
     "created": "2026-12-01"
    },
    {
@@ -234,11 +234,11 @@
    },
    {
     "day": "2026-11-29",
-    "n": 140
+    "n": 194
    },
    {
     "day": "2026-12-06",
-    "n": 2
+    "n": 47
    }
   ]
  }
