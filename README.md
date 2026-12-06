@@ -25,12 +25,12 @@
 
 <!-- LIVE:START (cache-busted by scripts/build-live.mjs; don't edit the ?v= values by hand) -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/build/live/feed-dark.svg?v=202612052345">
-  <img src="assets/build/live/feed-light.svg?v=202612052345" width="100%" alt="Live lab feed, regenerated every 6 hours from the GitHub API: the repo I'm building now, this week's public commits and languages, and the latest repos shipped.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/build/live/feed-dark.svg?v=202612060531">
+  <img src="assets/build/live/feed-light.svg?v=202612060531" width="100%" alt="Live lab feed, regenerated every 6 hours from the GitHub API: the repo I'm building now, this week's public commits and languages, and the latest repos shipped.">
 </picture>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/build/live/terrain-dark.svg?v=202612052345">
-  <img src="assets/build/live/terrain-light.svg?v=202612052345" width="100%" alt="Contribution terrain: the last 52 weeks of contributions drawn as a ridge line, with the busiest week pinned.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/build/live/terrain-dark.svg?v=202612060531">
+  <img src="assets/build/live/terrain-light.svg?v=202612060531" width="100%" alt="Contribution terrain: the last 52 weeks of contributions drawn as a ridge line, with the busiest week pinned.">
 </picture>
 <!-- LIVE:END -->
 
