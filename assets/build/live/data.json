@@ -1,19 +1,19 @@
 {
- "stamp": "2026-12-07 18:00 UTC",
+ "stamp": "2026-12-08 09:00 UTC",
  "data": {
   "now": {
-   "name": "Tiltyard-Daily",
-   "desc": "Tiltyard Daily: a daily tilt-maze puzzle for Reddit, built on Devvit Web. Swipe to tilt and every marble rolls at once; sink each in its matching hole in the fewest tilts. Solver-proven par, server-verified scores and hints, a Mon–Sun difficulty ramp, streak flair, pinned results, snoovatars, live solves and community-built boards.",
+   "name": "Untracked-Powder",
+   "desc": "Daily Reddit puzzle game on Devvit Web. A new mountain every day: draw one line from summit to lodge. Every rider's tracks make the snow worth less for the next, so the best line keeps moving. Ranked by Line IQ against the best line possible at your drop, computed by an exact solver. Streaks, flair, live grooves, Line of the Day.",
    "lang": "TypeScript",
-   "pushed": "2026-12-07"
+   "pushed": "2026-12-08"
   },
   "week": {
-   "commits": 265,
+   "commits": 262,
    "repos": 3,
    "langs": [
     [
      "TypeScript",
-     265
+     262
     ]
    ]
   },
@@ -238,7 +238,7 @@
    },
    {
     "day": "2026-12-06",
-    "n": 68
+    "n": 73
    }
   ]
  }
