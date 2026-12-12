@@ -1,38 +1,42 @@
 {
- "stamp": "2026-12-11 13:00 UTC",
+ "stamp": "2026-12-12 09:00 UTC",
  "data": {
   "now": {
-   "name": "Stock-Bot",
-   "desc": "AI-powered stock trading system with LSTM price prediction, PPO reinforcement learning agent, FinBERT news sentiment analysis, and Markowitz portfolio optimization — built with PyTorch, stable-baselines3, HuggingFace, and FastAPI.",
+   "name": "tinyserve",
+   "desc": "A small LLM inference engine from scratch: paged KV cache, continuous batching, Triton kernels, speculative decoding (PyTorch + Triton)",
    "lang": "Python",
-   "pushed": "2026-12-09"
+   "pushed": "2026-12-12"
   },
   "week": {
-   "commits": 158,
-   "repos": 7,
+   "commits": 135,
+   "repos": 9,
    "langs": [
     [
      "TypeScript",
-     156
+     120
     ],
     [
      "Python",
-     2
+     9
+    ],
+    [
+     "Go",
+     6
     ]
    ]
   },
   "shipped": [
    {
+    "name": "tinyserve",
+    "created": "2026-12-12"
+   },
+   {
+    "name": "RaftKV",
+    "created": "2026-12-11"
+   },
+   {
     "name": "Tiltyard-Daily",
     "created": "2026-12-01"
-   },
-   {
-    "name": "Untracked-Powder",
-    "created": "2026-12-01"
-   },
-   {
-    "name": "Verity",
-    "created": "2026-11-27"
    }
   ],
   "weeks": [
@@ -242,7 +246,7 @@
    },
    {
     "day": "2026-12-06",
-    "n": 90
+    "n": 108
    }
   ]
  }
