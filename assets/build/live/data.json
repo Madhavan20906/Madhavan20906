@@ -1,46 +1,46 @@
 {
- "stamp": "2026-12-13 03:00 UTC",
+ "stamp": "2026-12-13 20:00 UTC",
  "data": {
   "now": {
-   "name": "LocalRAG-AI",
-   "desc": "Chat with your PDFs using a fully local RAG pipeline.",
-   "lang": "CSS",
+   "name": "rtklib-qnx",
+   "desc": "",
+   "lang": "C",
    "pushed": "2026-12-13"
   },
   "week": {
-   "commits": 107,
-   "repos": 11,
+   "commits": 112,
+   "repos": 15,
    "langs": [
     [
      "TypeScript",
-     89
+     91
     ],
     [
      "Python",
-     11
+     13
     ],
     [
      "Go",
      6
     ],
     [
-     "CSS",
-     1
+     "C",
+     2
     ]
    ]
   },
   "shipped": [
    {
-    "name": "lsmdb",
-    "created": "2026-12-12"
+    "name": "rtklib-qnx",
+    "created": "2026-12-13"
    },
    {
-    "name": "tinyserve",
-    "created": "2026-12-12"
+    "name": "qnx-port-doctor",
+    "created": "2026-12-13"
    },
    {
-    "name": "RaftKV",
-    "created": "2026-12-11"
+    "name": "bms-guardian",
+    "created": "2026-12-13"
    }
   ],
   "weeks": [
@@ -250,7 +250,7 @@
    },
    {
     "day": "2026-12-13",
-    "n": 2
+    "n": 13
    }
   ]
  }
