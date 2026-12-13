@@ -1,31 +1,39 @@
 {
- "stamp": "2026-12-12 09:00 UTC",
+ "stamp": "2026-12-13 03:00 UTC",
  "data": {
   "now": {
-   "name": "tinyserve",
-   "desc": "A small LLM inference engine from scratch: paged KV cache, continuous batching, Triton kernels, speculative decoding (PyTorch + Triton)",
-   "lang": "Python",
-   "pushed": "2026-12-12"
+   "name": "LocalRAG-AI",
+   "desc": "Chat with your PDFs using a fully local RAG pipeline.",
+   "lang": "CSS",
+   "pushed": "2026-12-13"
   },
   "week": {
-   "commits": 135,
-   "repos": 9,
+   "commits": 107,
+   "repos": 11,
    "langs": [
     [
      "TypeScript",
-     120
+     89
     ],
     [
      "Python",
-     9
+     11
     ],
     [
      "Go",
      6
+    ],
+    [
+     "CSS",
+     1
     ]
    ]
   },
   "shipped": [
+   {
+    "name": "lsmdb",
+    "created": "2026-12-12"
+   },
    {
     "name": "tinyserve",
     "created": "2026-12-12"
@@ -33,17 +41,9 @@
    {
     "name": "RaftKV",
     "created": "2026-12-11"
-   },
-   {
-    "name": "Tiltyard-Daily",
-    "created": "2026-12-01"
    }
   ],
   "weeks": [
-   {
-    "day": "2025-12-14",
-    "n": 0
-   },
    {
     "day": "2025-12-21",
     "n": 0
@@ -246,7 +246,11 @@
    },
    {
     "day": "2026-12-06",
-    "n": 108
+    "n": 111
+   },
+   {
+    "day": "2026-12-13",
+    "n": 2
    }
   ]
  }
