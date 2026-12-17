@@ -1,19 +1,19 @@
 {
- "stamp": "2026-12-17 04:00 UTC",
+ "stamp": "2026-12-17 12:00 UTC",
  "data": {
   "now": {
-   "name": "inference-contrib-notes",
-   "desc": "Private notes for Project 4 (inference-engine contributions)",
-   "lang": "Python",
-   "pushed": "2026-12-16"
+   "name": "RaftKV",
+   "desc": "Fault-tolerant key-value store in Go, replicated with Raft: gRPC, fsynced WAL, snapshots, ReadIndex, deterministic simulator, Porcupine and toxiproxy chaos tests",
+   "lang": "Go",
+   "pushed": "2026-12-17"
   },
   "week": {
-   "commits": 69,
-   "repos": 10,
+   "commits": 89,
+   "repos": 11,
    "langs": [
     [
      "Python",
-     26
+     34
     ],
     [
      "TypeScript",
@@ -25,6 +25,10 @@
     ],
     [
      "Go",
+     12
+    ],
+    [
+     "Rust",
      6
     ]
    ]
@@ -246,7 +250,7 @@
    },
    {
     "day": "2026-12-06",
-    "n": 111
+    "n": 131
    },
    {
     "day": "2026-12-13",
