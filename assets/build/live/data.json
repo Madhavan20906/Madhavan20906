@@ -1,19 +1,19 @@
 {
- "stamp": "2026-12-17 12:00 UTC",
+ "stamp": "2026-12-18 03:00 UTC",
  "data": {
   "now": {
-   "name": "RaftKV",
-   "desc": "Fault-tolerant key-value store in Go, replicated with Raft: gRPC, fsynced WAL, snapshots, ReadIndex, deterministic simulator, Porcupine and toxiproxy chaos tests",
-   "lang": "Go",
-   "pushed": "2026-12-17"
+   "name": "Redline",
+   "desc": "Know when a change crosses the line. ISO 26262 change-impact gate for Jira, Rovo and AI coding agents (MCP). Atlassian Forge app for Codegeist 2026.",
+   "lang": "",
+   "pushed": "2026-12-18"
   },
   "week": {
-   "commits": 89,
+   "commits": 90,
    "repos": 11,
    "langs": [
     [
      "Python",
-     34
+     35
     ],
     [
      "TypeScript",
@@ -35,15 +35,15 @@
   },
   "shipped": [
    {
+    "name": "Redline",
+    "created": "2026-12-18"
+   },
+   {
     "name": "rtklib-qnx",
     "created": "2026-12-13"
    },
    {
     "name": "qnx-port-doctor",
-    "created": "2026-12-13"
-   },
-   {
-    "name": "SOCGuard",
     "created": "2026-12-13"
    }
   ],
@@ -254,7 +254,7 @@
    },
    {
     "day": "2026-12-13",
-    "n": 58
+    "n": 60
    }
   ]
  }
