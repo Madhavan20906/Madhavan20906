@@ -1,22 +1,22 @@
 {
- "stamp": "2026-12-18 17:00 UTC",
+ "stamp": "2026-12-19 03:00 UTC",
  "data": {
   "now": {
-   "name": "inference-contrib-notes",
-   "desc": "Private notes for Project 4 (inference-engine contributions)",
-   "lang": "Jupyter Notebook",
+   "name": "tinyserve",
+   "desc": "A small LLM inference engine from scratch: paged KV cache, continuous batching, Triton kernels, speculative decoding (PyTorch + Triton)",
+   "lang": "Python",
    "pushed": "2026-12-18"
   },
   "week": {
-   "commits": 105,
-   "repos": 12,
+   "commits": 94,
+   "repos": 11,
    "langs": [
     [
-     "TypeScript",
-     27
+     "Python",
+     28
     ],
     [
-     "Python",
+     "TypeScript",
      27
     ],
     [
@@ -26,10 +26,6 @@
     [
      "C",
      14
-    ],
-    [
-     "Go",
-     12
     ],
     [
      "Rust",
@@ -258,7 +254,7 @@
    },
    {
     "day": "2026-12-13",
-    "n": 77
+    "n": 78
    }
   ]
  }
