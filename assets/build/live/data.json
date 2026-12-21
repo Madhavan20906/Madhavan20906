@@ -1,15 +1,15 @@
 {
- "stamp": "2026-12-20 16:00 UTC",
+ "stamp": "2026-12-21 03:00 UTC",
  "data": {
   "now": {
    "name": "Redline",
    "desc": "Atlassian Forge app that gates ISO 26262 safety changes in Jira. A deterministic engine walks the safety case from change to hazard, flags conflicting Confluence decisions, lists tests to re-run and blocks approval until independent sign-offs. Its MCP tools stop AI coding agents editing safety code without an approved, exact-diff change request.",
    "lang": "TypeScript",
-   "pushed": "2026-12-20"
+   "pushed": "2026-12-21"
   },
   "week": {
-   "commits": 142,
-   "repos": 8,
+   "commits": 135,
+   "repos": 7,
    "langs": [
     [
      "TypeScript",
@@ -17,15 +17,15 @@
     ],
     [
      "Jupyter Notebook",
-     18
+     15
     ],
     [
      "C",
-     14
+     12
     ],
     [
      "Python",
-     11
+     9
     ]
    ]
   },
@@ -250,7 +250,7 @@
    },
    {
     "day": "2026-12-20",
-    "n": 38
+    "n": 40
    }
   ]
  }
