@@ -276,57 +276,62 @@ export const demo = () => crowd({
 });
 
 // ------------------------------------------------ the climb, up to the website
-// GitHub gives one link per image, so every floor is its own SVG with its own link. All floors
-// carry the same animation, cut from one tall world, so the M climbs from one into the next.
 export const SITE = 'https://madhavan20906.github.io/Portfolio/';
-export const CLIMB = [ // bottom floor first: big text, small text, colour, link
-  ['200+', 'solved on HackerRank', 6, `${SITE}#recognition`, 'hackerrank'],
-  ['500+', 'solved on SkillRack', 2, `${SITE}#recognition`, 'skillrack'],
-  ['900+', 'solved on LeetCode', 1, 'https://leetcode.com/Madhavan2006', 'leetcode'],
-  ['2,500+', 'solved on CodeChef', 0, `${SITE}#recognition`, 'codechef'],
-  ['KNIGHT', 'on LeetCode, peak 1914', 3, 'https://leetcode.com/Madhavan2006', 'knight'],
-  ['AWARD', 'OneAquaHealth IEEE hackathon', 4, 'https://oneaquahealth-ieee-hackathon.devpost.com/project-gallery', 'award'],
+export const CLIMB = [ // big text, small text, link, tile label, tile colour
+  ['200+', 'solved on HackerRank', `${SITE}#recognition`, 'HackerRank', 6], ['500+', 'solved on SkillRack', `${SITE}#recognition`, 'SkillRack', 2], ['900+', 'solved on LeetCode', 'https://leetcode.com/Madhavan2006', 'LeetCode', 1], ['2,500+', 'solved on CodeChef', `${SITE}#recognition`, 'CodeChef', 0],
+  ['KNIGHT', 'on LeetCode, peak rating 1914', 'https://leetcode.com/Madhavan2006', 'LeetCode', 3], ['AWARD', 'OneAquaHealth IEEE hackathon', 'https://oneaquahealth-ieee-hackathon.devpost.com/project-gallery', 'Devpost', 4],
 ];
 export function climb() {
-  const W = 1200, FH = 170, DH = 270, K = CLIMB.length, size = 118, each = 1.9, enter = 0.4 + K * each, T = enter + 4.6, bar = 14;
-  const lx = (k) => (k % 2 ? 1070 : 800), foot = (k) => -k * FH - bar, runAt = (k) => 0.4 + k * each, upAt = (k) => runAt(k) + 0.95;
-  const reset = T - 0.4, doorX = 806;
-  // Feet position in the world: run along a floor, then up its ladder.
-  const path = [[0, `transform:translate(1230px,${foot(0)}px)`]];
-  for (let k = 0; k < K; k++) path.push([runAt(k), `transform:translate(${lx(k)}px,${foot(k)}px)`, 0.9], [upAt(k), `transform:translate(${lx(k)}px,${foot(k + 1)}px)`, 0.85]);
-  path.push([enter, `transform:translate(${doorX + 40}px,${foot(K)}px)`, 0.9], [reset, `transform:translate(1230px,${foot(0)}px)`, 0.01]);
-  const ladder = (x, top, bottom, attrs) => { let s = `M${x + 14} ${top}V${bottom}M${x + 82} ${top}V${bottom}`; for (let y = bottom - 18; y > top; y -= 28) s += `M${x + 14} ${y}h68`; return `<path d="${s}" fill="none" stroke-width="9" ${attrs}/>`; };
-  const files = {};
-  CLIMB.forEach(([big, small, tone, , slug], k) => {
-    const d = new Doc(W, FH, T), c = LETTERS[tone], lit = k ? upAt(k - 1) + 0.2 : runAt(0);
-    const flip = (prop, on, off) => d.track([[0, `${prop}:${off}`], [lit, `${prop}:${on}`, 0.1], [reset, `${prop}:${off}`, 0.1]]), ink = flip('fill', OFF, c);
-    d.add(`<rect width="${W}" height="${FH + 1}" fill="${c}" class="${flip('fill', c, OFF)}"/><rect y="${FH - bar}" width="${W}" height="${bar + 1}" fill="${OFF}" class="${ink}"/>`);
-    d.text('poster', big, 40, 92, 96, { fill: OFF, cls: ink });
-    d.text('say', small, 42, 137, 40, { fill: OFF, cls: ink, max: 660 });
-    // the arrow that says "this opens"
-    d.add(`<path d="M722 60h36v36M758 60l-42 42" fill="none" stroke-width="10" stroke="${OFF}" class="${flip('stroke', OFF, c)}"/>`);
-    d.add(ladder(lx(k), 0, FH - bar, `stroke="${OFF}" class="${flip('stroke', OFF, c)}"`));
-    if (k) d.add(ladder(lx(k - 1), FH - bar - 1, FH + 1, `stroke="${c}" class="${flip('stroke', c, OFF)}"`));
-    d.add(`<g transform="translate(0 ${(k + 1) * FH})"><g transform="translate(-400 0)" class="${d.track(path, { ease: 'linear' })}">${runner(d, size, OFF).svg}</g></g>`);
-    files[`climb-${slug}.svg`] = d.render({ title: `${big} ${small}`, desc: `One floor of a tower. The M runs in, lights the floor up and climbs the ladder to the next one. Milestone: ${big} ${small}.` });
+  const W = 1200, H = 680, step = 262, K = CLIMB.length, each = 1.75, T = 1.2 + (K + 1) * each + 4.2, d = new Doc(W, H, T), size = 150, baseY = 560;
+  const topOf = (k) => baseY - k * step, bands = [6, 1, 3, 0]; // sky colours on the way up, then space
+  const jump = (k) => 0.9 + (k - 1) * each; // when the jump to platform k starts
+  const cam = (k) => (k ? k * step - (k === K + 1 ? -40 : 40) : 0), side = (k) => (k === 0 ? 552 : k === K + 1 ? 640 : k % 2 ? 400 : 700);
+  const camCues = [[0, 'transform:translateY(0)']]; for (let k = 1; k <= K + 1; k++) camCues.push([jump(k) + 0.1, `transform:translateY(${cam(k)}px)`, 0.7]);
+  camCues.push([T - 0.35, 'transform:translateY(0)', 0.3]);
+  d.add(`<rect width="${W}" height="${H}" fill="${OFF}"/><g transform="translate(0 ${cam(K + 1)})" class="${d.track(camCues, { ease: 'cubic-bezier(.4,0,.3,1)' })}">`);
+  const bh = (K * step + 60) / bands.length;
+  bands.forEach((c, i) => d.add(`<rect y="${n(H - (i + 1) * bh)}" width="${W}" height="${n(bh + 1)}" fill="${LETTERS[c]}"/>`));
+  const space = H - bands.length * bh;
+  let seed = 5, stars = ''; for (let i = 0; i < 70; i++) { seed = (seed * 16807) % 2147483647; const sx = seed % W; seed = (seed * 16807) % 2147483647; const sy = seed % 760; const q = 3 + (seed % 4); stars += `M${sx} ${n(space - 760 + sy)}h${q}v${q}h-${q}z`; }
+  d.add(`<path d="${stars}" fill="${PALE}"/><rect y="${baseY}" width="${W}" height="140" fill="${OFF}"/>`);
+  d.text('say', 'Climbing…', 44, baseY + 74, 50, { fill: PALE });
+  CLIMB.forEach(([big, small], j) => {
+    const k = j + 1, y = topOf(k), left = k % 2 === 1, w = 520, x = left ? 0 : W - w, dark = y < space + 40, c = dark ? LETTERS[[5, 4, 2][j % 3]] : OFF, ink = dark ? OFF : LETTERS[bands[Math.min(3, Math.floor((H - y) / bh))]];
+    d.add(`<g class="${d.track([[0, 'transform:none'], [jump(k) + 0.62, 'transform:translateY(12px)', 0.06], [jump(k) + 0.7, 'transform:none', 0.2]])}"><rect x="${x}" y="${y}" width="${w}" height="150" fill="${c}"/>`);
+    d.text('poster', big, x + 26, y + 86, 92, { fill: ink });
+    d.text('say', small, x + 28, y + 130, 38, { fill: ink, max: w - 34 });
+    d.add('</g>');
   });
-  // The roof: space, and the door to the website.
-  const d = new Doc(W, DH, T), g = DH - bar; let seed = 5, stars = '';
-  for (let i = 0; i < 34; i++) { seed = (seed * 16807) % 2147483647; const x = seed % W; seed = (seed * 16807) % 2147483647; const y = seed % (g - 20), q = 3 + (seed % 4); stars += `M${x} ${y}h${q}v${q}h-${q}z`; }
-  d.add(`<rect width="${W}" height="${DH}" fill="${OFF}"/><path d="${stars}" fill="${PALE}"/><rect y="${g}" width="${W}" height="${bar + 1}" fill="${PALE}"/>`);
-  d.add(ladder(lx(K - 1), g - 1, DH + 1, `stroke="${OFF}"`));
-  d.text('poster', 'MY WEBSITE', 40, 154, 142, { fill: PALE, max: 690 });
-  d.text('say', 'madhavan20906.github.io/Portfolio', 44, 214, 42, { fill: PALE, max: 690 });
+  // The roof and the door.
+  const ry = topOf(K + 1), dx = 800, enter = jump(K + 1) + 1.1;
+  d.add(`<rect x="0" y="${ry}" width="${W}" height="16" fill="${PALE}"/>`);
+  d.text('poster', 'MY WEBSITE', 44, ry - 206, 150, { fill: PALE, max: 720 });
+  d.text('say', 'madhavan20906.github.io/Portfolio', 48, ry - 142, 46, { fill: PALE });
   const glow = d.track(LETTERS.map((c, i) => [i * 0.4, `fill:${c}`, i ? 0.08 : 0]), { T: 3.6 });
-  d.add(`<rect x="${doorX - 12}" y="${g - 222}" width="204" height="222" fill="${PALE}"/><rect x="${doorX}" y="${g - 210}" width="180" height="210" fill="${LETTERS[4]}" class="${glow}"/>`);
-  // Pale in space, black once it stands in the lit doorway.
-  const inDoor = enter + 0.6, m = (color, eye, on) => `<g opacity="${on ? 1 : 0}" class="${d.track([[0, `opacity:${on ? 0 : 1}`], [inDoor, `opacity:${on ? 1 : 0}`, 0.12], ...(on ? [[enter + 1.2, 'opacity:0', 0.3]] : [])])}">${runner(d, size, color, { eye }).svg}</g>`;
-  d.add(`<g transform="translate(0 ${K * FH + DH})"><g transform="translate(${doorX + 40} ${foot(K)})" class="${d.track(path, { ease: 'linear' })}">${m(PALE, OFF, false)}${m(OFF, PALE, true)}</g></g>`);
-  d.add(`<g opacity="0" class="${d.track([[0, 'opacity:0'], [enter + 1.5, 'opacity:1', 0.05], [reset, 'opacity:0', 0.05]])}">`);
-  d.text('poster', 'COME IN', doorX + 90, g - 82, 50, { anchor: 'middle', fill: OFF, max: 160 });
-  d.add('</g>');
-  files['climb-website.svg'] = d.render({ title: 'My website', desc: 'The roof of the tower, in space. The M walks through a glowing door marked My website.' });
-  return files;
+  d.add(`<rect x="${dx - 14}" y="${ry - 294}" width="228" height="294" fill="${PALE}"/><rect x="${dx}" y="${ry - 280}" width="200" height="280" fill="${LETTERS[4]}" class="${glow}"/>`);
+  const m = runner(d, size, OFF), mw = runner(d, size, PALE, { eye: OFF });
+  // One runner for the bright sky, one for space, so it never disappears.
+  const pos = [[0, `transform:translate(${side(0)}px,${topOf(0)}px)`]];
+  for (let k = 1; k <= K + 1; k++) { const t = jump(k), b = side(k), mid = 552; pos.push([t, `transform:translate(${mid}px,${topOf(k) - 96}px)`, 0.36], [t + 0.37, `transform:translate(${b}px,${topOf(k)}px)`, 0.26]); }
+  pos.push([enter, `transform:translate(${dx + 58}px,${ry}px)`, 0.9], [T - 0.34, `transform:translate(${side(0)}px,${topOf(0)}px)`, 0.01]);
+  const swap = CLIMB.findIndex((_, j) => topOf(j + 1) < space + 40) + 1 || K + 1, st = jump(swap) + 0.2;
+  const fade = (on) => d.track([[0, `opacity:${on ? 1 : 0}`], [st, `opacity:${on ? 0 : 1}`, 0.1], ...(on ? [] : [[enter + 0.95, 'opacity:0', 0.25]]), [T - 0.3, `opacity:${on ? 1 : 0}`, 0.02]]);
+  d.add(`<g class="${d.track(pos, { ease: 'ease-in-out' })}" transform="translate(${side(K + 1)} ${ry})"><g opacity="0" class="${fade(true)}">${m.svg}</g><g class="${fade(false)}">${mw.svg}</g></g>`);
+  d.add(`<g opacity="1" class="${d.track([[0, 'opacity:0'], [enter + 1.2, 'opacity:1', 0.05], [T - 0.36, 'opacity:0', 0.03]])}">`);
+  d.text('say', 'Come in', dx + 100, ry - 120, 54, { anchor: 'middle' });
+  d.add('</g></g>');
+  return d.render({ title: 'The climb', desc: `The M climbs platforms made of achievements: ${CLIMB.map((q) => q.slice(0, 2).join(' ')).join(', ')}. At the top, in space, it walks through a glowing door marked My website, madhavan20906.github.io/Portfolio.` });
 }
-/** The README block: top floor first, no gaps, one link each. */
-export const climbBlock = () => `<p align="center">\n${[['MY WEBSITE', '', 0, SITE, 'website'], ...[...CLIMB].reverse()].map(([big, small, , url, slug]) => `<a href="${url}"><img src="assets/show/climb-${slug}.svg" width="100%" align="top" alt="${slug === 'website' ? 'The M climbs a tower of my milestones. At the top, a door to my website.' : `${big} ${small}`}"></a>`).join('')}\n</p>`;
+// GitHub gives one link per image, so each milestone also gets its own linked tile under the climb.
+// It runs on the climb's clock and lights up when the M lands on that platform.
+export function climbTile(j) {
+  const [big, , , label, tone] = CLIMB[j], W = 360, H = 270, K = CLIMB.length, each = 1.75, T = 1.2 + (K + 1) * each + 4.2, land = 0.9 + j * each + 0.62, end = T - 0.35;
+  const d = new Doc(W, H, T), c = LETTERS[tone], flip = (prop, on, off) => d.track([[0, `${prop}:${off}`], [land, `${prop}:${on}`, 0.08], [end, `${prop}:${off}`, 0.1]]), ink = flip('fill', OFF, c);
+  d.add(`<rect width="${W}" height="${H}" fill="${c}" class="${flip('fill', c, OFF)}"/>`);
+  d.text('poster', big, 24, 128, 104, { fill: OFF, cls: ink, max: W - 40 });
+  d.text('say', label, 26, 222, 48, { fill: OFF, cls: ink, max: 236 });
+  d.add(`<path d="M288 178h42v42M330 178l-48 48" fill="none" stroke-width="11" stroke="${OFF}" class="${flip('stroke', OFF, c)}"/>`);
+  return d.render({ title: `${big}, ${label}`, desc: `A milestone tile that lights up when the climbing M lands on it. ${CLIMB[j].slice(0, 2).join(' ')}.` });
+}
+/** The README block: the climb, then one linked tile per milestone. */
+export const climbBlock = () => `<p align="center"><a href="${SITE}"><img src="assets/show/climb.svg" width="100%" alt="The M climbs my achievements: 200+ problems on HackerRank, 500+ on SkillRack, 900+ on LeetCode, 2,500+ on CodeChef, LeetCode Knight with a peak rating of 1914, and an award at the OneAquaHealth IEEE hackathon. At the top is a door to my website."></a></p>\n\n<p align="center">${CLIMB.map(([big, small, url], j) => `<a href="${url}"><img src="assets/show/climb-${j + 1}.svg" width="16.3%" align="top" alt="${big} ${small}"></a>`).join('')}</p>`;

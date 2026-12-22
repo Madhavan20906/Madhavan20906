@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Doc, ON, OFF, paint, root, n } from './lib/svg.mjs';
-import { LEVEL, projectRun, slot, skillStack, climb, climbBlock, demo } from './lib/arcade.mjs';
+import { LEVEL, projectRun, slot, skillStack, climb, climbTile, climbBlock, CLIMB, demo } from './lib/arcade.mjs';
 
 const W = 1200;
 const files = {};
@@ -146,7 +146,8 @@ const CAP = 396;
 files['run.svg'] = projectRun();
 LEVEL.forEach((p) => { files[`slot-${p.slug}.svg`] = slot(p); });
 files['skills.svg'] = skillStack();
-Object.assign(files, climb());
+files['climb.svg'] = climb();
+CLIMB.forEach((_, j) => { files[`climb-${j + 1}.svg`] = climbTile(j); });
 
 const out = path.join(root, 'assets/show');
 const readme = path.join(root, 'README.md'), md = fs.readFileSync(readme, 'utf8');
