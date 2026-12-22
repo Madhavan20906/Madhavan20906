@@ -14,7 +14,7 @@ imgs.filter((t) => !/\balt="[^"]{8,}"/.test(t)).forEach((t) => errors.push(`miss
 const refs = new Set([...md.matchAll(/(?:href|src|srcset)="([^"]+)"|\]\(([^)\s]+)\)/g)].map((m) => m[1] || m[2]));
 const local = [...refs].filter((u) => !/^(https?:|mailto:|#)/.test(u)).map((u) => u.split('?')[0]);
 // Live panels are created by the live-lab workflow on its first run.
-local.filter((u) => !u.startsWith('assets/build/live/') && !fs.existsSync(path.join(root, u))).forEach((u) => errors.push(`missing file: ${u}`));
+local.filter((u) => !u.startsWith('assets/live/') && !fs.existsSync(path.join(root, u))).forEach((u) => errors.push(`missing file: ${u}`));
 
 const anchors = new Set([...md.matchAll(/^#{1,3} (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/[^\w\- ]/g, '').trim().replace(/ /g, '-')));
 [...refs].filter((u) => u.startsWith('#')).filter((u) => !anchors.has(u.slice(1))).forEach((u) => errors.push(`missing heading for ${u}`));
@@ -30,7 +30,7 @@ await Promise.all([...new Set(remote)].map(async (u) => {
 }));
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-const svgs = walk(path.join(root, 'assets/build')).filter((f) => f.endsWith('.svg'));
+const svgs = walk(path.join(root, 'assets')).filter((f) => f.endsWith('.svg'));
 let total = 0;
 for (const f of svgs) {
   const s = fs.readFileSync(f, 'utf8'), rel = path.relative(root, f);

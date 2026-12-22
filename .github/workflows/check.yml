@@ -1,7 +1,7 @@
 name: check
 on:
   push:
-    branches: [main, profile-v2]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -17,5 +17,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/build-static.mjs --check
+      - run: node scripts/build-show.mjs --check
       - run: node scripts/check.mjs

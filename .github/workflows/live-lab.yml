@@ -30,7 +30,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Commit if the data changed
         run: |
-          git add assets/build/live README.md
+          git add assets/live README.md
           git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
