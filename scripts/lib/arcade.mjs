@@ -279,7 +279,7 @@ export const demo = () => crowd({
 export const SITE = 'https://madhavan20906.github.io/Portfolio/';
 export const CLIMB = [ // big text, small text, link, tile label, tile colour
   ['200+', 'solved on HackerRank', `${SITE}#recognition`, 'HackerRank', 6], ['500+', 'solved on SkillRack', `${SITE}#recognition`, 'SkillRack', 2], ['900+', 'solved on LeetCode', 'https://leetcode.com/Madhavan2006', 'LeetCode', 1], ['2,500+', 'solved on CodeChef', `${SITE}#recognition`, 'CodeChef', 0],
-  ['KNIGHT', 'on LeetCode, peak rating 1914', 'https://leetcode.com/Madhavan2006', 'LeetCode', 3], ['AWARD', 'OneAquaHealth IEEE hackathon', 'https://oneaquahealth-ieee-hackathon.devpost.com/project-gallery', 'Devpost', 4],
+  ['KNIGHT', 'on LeetCode, peak rating 1914', 'https://leetcode.com/Madhavan2006', 'LeetCode', 3], ['AWARD', 'OneAquaHealth IEEE hackathon', 'https://devpost.com/software/aquasentinel-one-health-water-intelligence', 'Devpost', 4],
 ];
 export function climb() {
   const W = 1200, H = 680, step = 262, K = CLIMB.length, each = 1.75, T = 1.2 + (K + 1) * each + 4.2, d = new Doc(W, H, T), size = 150, baseY = 560;

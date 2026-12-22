@@ -19,7 +19,7 @@ local.filter((u) => !u.startsWith('assets/live/') && !fs.existsSync(path.join(ro
 const anchors = new Set([...md.matchAll(/^#{1,3} (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/[^\w\- ]/g, '').trim().replace(/ /g, '-')));
 [...refs].filter((u) => u.startsWith('#')).filter((u) => !anchors.has(u.slice(1))).forEach((u) => errors.push(`missing heading for ${u}`));
 
-// LinkedIn answers bots with 999; treat it as reachable-but-unverifiable.
+// LinkedIn answers bots with 999, LeetCode and Devpost with 403; treat those as reachable-but-unverifiable.
 // github.com blob pages throttle bursts (503); the raw file proves the path exists.
 // The game page is served from docs/ in this repo, so check the file instead.
 if (!fs.existsSync(path.join(root, 'docs/index.html'))) errors.push('missing docs/index.html');
@@ -27,7 +27,8 @@ const remote = [...refs].filter((u) => /^https?:/.test(u) && !u.startsWith('http
 await Promise.all([...new Set(remote)].map(async (u) => {
   try {
     const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(90_000), headers: { 'user-agent': 'profile-link-check' } });
-    if (!r.ok && !(r.status === 999 && u.includes('linkedin.com'))) errors.push(`${r.status} ${u}`);
+    const blocked = (r.status === 999 && u.includes('linkedin.com')) || (r.status === 403 && /\/\/([\w-]+\.)?(leetcode|devpost)\.com\//.test(u));
+    if (!r.ok && !blocked) errors.push(`${r.status} ${u}`);
   } catch (e) { errors.push(`${e.name} ${u}`); }
 }));
 
