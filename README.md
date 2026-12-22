@@ -21,7 +21,7 @@
 
 <p align="center">
 <!-- LIVE:START (cache-busted by scripts/build-live.mjs; don't edit the ?v= values by hand) -->
-<img src="assets/live/bricks.svg?v=202612221409" width="100%" alt="A self-playing brick-breaker built from my real commit graph. Each brick is a day I contributed.">
+<img src="assets/live/bricks.svg?v=202612221840" width="100%" alt="A self-playing brick-breaker built from my real commit graph. Each brick is a day I contributed.">
 <!-- LIVE:END -->
 </p>
 
@@ -29,7 +29,7 @@
 
 <!-- PRS:START -->
 <p align="center">
-<a href="https://github.com/vllm-project/vllm/pull/76686"><img src="assets/live/pr-1.svg?v=202612221409" width="32.4%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Tool Parser] Keep whitespace of string arguments in the dots tool parser"></a><a href="https://github.com/vllm-project/vllm/pull/75629"><img src="assets/live/pr-2.svg?v=202612221409" width="32.4%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 231 elements"></a><a href="https://github.com/rtklibexplorer/RTKLIB/pull/975"><img src="assets/live/pr-3.svg?v=202612221409" width="32.4%" align="top" alt="Pull request to rtklibexplorer/RTKLIB: Build and run on QNX 8.0, plus portability fixes that also help other platforms"></a>
+<a href="https://github.com/vllm-project/vllm/pull/76686"><img src="assets/live/pr-1.svg?v=202612221840" width="32.4%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Tool Parser] Keep whitespace of string arguments in the dots tool parser"></a><a href="https://github.com/vllm-project/vllm/pull/75629"><img src="assets/live/pr-2.svg?v=202612221840" width="32.4%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 231 elements"></a><a href="https://github.com/rtklibexplorer/RTKLIB/pull/975"><img src="assets/live/pr-3.svg?v=202612221840" width="32.4%" align="top" alt="Pull request to rtklibexplorer/RTKLIB: Build and run on QNX 8.0, plus portability fixes that also help other platforms"></a>
 </p>
 <!-- PRS:END -->
 
