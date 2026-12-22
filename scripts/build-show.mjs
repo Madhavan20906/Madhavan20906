@@ -1,4 +1,4 @@
-// Draws the hero and the five attack panels. Yellow = the system is up.
+// Draws the hero and the five attack panels. Lit = the system is up.
 // Black = it was just broken. Every number is from the named project's repo.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,7 +52,7 @@ const stage = (d, L) => d.add(`<rect width="${d.w}" height="${d.h}" fill="${ON}"
       if (isOn) blk[0][1] = 'opacity:1';
       lead.forEach(([a, b]) => { if (a) blk.push([a, 'opacity:1', 0.05]); if (b < T) blk.push([b, 'opacity:0', 0.05]); });
       d.add(`<rect x="${n(o.x - 5)}" y="${top - 20}" width="${n(o.w + 10)}" height="${n(capH + 40)}" fill="${OFF}" opacity="${isOn ? 1 : 0}" class="${d.track(blk)}"/>`);
-      // A leader is drawn yellow on its black block.
+      // A leader is drawn in the lit colour on its black block.
       lead.forEach(([a, b]) => { if (!a) cues[0] = [0, ON, ON]; else cues.push([a + 0.001, ON, ON]); if (b < T) cues.push([b + 0.001, OFF, ON]); });
       cues.push([dd[0] + 0.7, 'transparent', 'transparent']);   // gone
       cues.push([dd[1], ON, OFF]);                              // back, empty

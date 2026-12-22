@@ -74,7 +74,7 @@ function screen() {
 function keyCap(i) {
   const d = new Doc(120, 156, 1.6), up = s.up[i], lead = s.leader === i + 1;
   const press = s.dark ? !up : true;
-  // Yellow keys are up. Black keys lead. Dashed keys are dead. In the dark, only the dead ones can be pressed.
+  // Lit keys are up. Black keys lead. Dashed keys are dead. In the dark, only the dead ones can be pressed.
   const [bg, fg] = s.dark ? (up ? [OFF, ON] : [ON, OFF]) : up ? (lead ? [OFF, ON] : [ON, OFF]) : [OFF, ON];
   const dash = !up && !s.dark ? ' stroke-dasharray="9 7"' : '';
   const blink = s.dark && !up ? ` class="${d.track([[0, 'opacity:1'], [0.8, 'opacity:.45', 0.25], [1.35, 'opacity:1', 0.25]])}"` : '';

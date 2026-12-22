@@ -1,4 +1,4 @@
-<!-- Yellow = the system is up. Black = it was just broken.
+<!-- Lit = the system is up. Black = it was just broken.
      Panels: edit scripts/build-show.mjs, then `npm run build && npm run check`.
      Live board: game/referee plays each move, scripts/build-game.mjs draws it.
      Activity panel: redrawn every 6 hours by .github/workflows/live-lab.yml. -->
@@ -109,7 +109,7 @@ Two open pull requests to [vLLM](https://github.com/vllm-project/vllm), both wai
 ## Still running
 
 <!-- LIVE:START (cache-busted by scripts/build-live.mjs; don't edit the ?v= values by hand) -->
-<img src="assets/live/pulse.svg?v=202612220751" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
+<img src="assets/live/pulse.svg?v=202612220817" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
 <!-- LIVE:END -->
 
 <sub>Redrawn every 6 hours from the GitHub API by <a href=".github/workflows/live-lab.yml">this workflow</a>.</sub>

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blackout: break Madhavan's database</title>
 <meta name="description" content="You have 60 seconds to break a replicated database. It runs the real Raft code from RaftKV, in your browser.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%23FFD400'/><rect x='4' width='4' height='8'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%23B7A2FF'/><rect x='4' width='4' height='8'/></svg>">
 <style>
 @font-face{font-family:Poster;src:url(poster.woff2);font-display:block}
 @font-face{font-family:Say;src:url(say.woff2);font-display:block}
-:root{--on:#FFD400;--off:#000;--ink:var(--off);--ground:var(--on)}
+:root{--on:#B7A2FF;--off:#000;--ink:var(--off);--ground:var(--on)}
 body.dark{--ink:var(--on);--ground:var(--off)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
@@ -98,7 +98,7 @@ for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{swipe=[]}
 addEventListener('keydown',e=>{if(playing&&e.key>='1'&&e.key<='5'&&!e.repeat)kill(+e.key-1)});
 
 function draw(){
-  const w=innerWidth,h=innerHeight,now=performance.now(),dark=v&&v.dark,ink=dark?'#FFD400':'#000',gr=dark?'#000':'#FFD400';
+  const w=innerWidth,h=innerHeight,now=performance.now(),dark=v&&v.dark,ink=dark?'#B7A2FF':'#000',gr=dark?'#000':'#B7A2FF';
   g.fillStyle=gr;g.fillRect(0,0,w,h);if(!v)return;
   g.save();if(shake>.02){g.translate((Math.random()-.5)*14*shake,(Math.random()-.5)*14*shake);shake*=.86}
   const cuts=new Map(v.cuts.map(c=>[c[0]+'-'+c[1],c[2]]));
