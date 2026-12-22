@@ -217,6 +217,33 @@ const CAP = 396;
   files['tandem.svg'] = d.render({ title: 'Tandem: leak an ID number', desc: 'A message containing a made-up Aadhaar number is about to go to a cloud model. The panel goes black and three bars slam down over the digits. Of 263 disguised leaks tried, 2 still get through.' });
 }
 
+// ---------------------------------------------------------------- Blackout: the door to the game
+{
+  const T = 9, d = new Doc(W, H, T), a = 3, b = 5.4, L = d.lights([[a, b]]);
+  stage(d, L);
+  d.text('poster', 'BLACKOUT', M, 188, 180, { cls: L.ink });
+  d.text('say', '60 seconds. 5 nodes. Break my database.', M, 268, 42, { cls: L.ink });
+  d.add(`<rect x="${M}" y="312" width="190" height="84" fill="${OFF}" class="${L.ink}"/>`);
+  d.text('poster', 'PLAY', M + 95, 380, 70, { anchor: 'middle', fill: ON, cls: L.ground });
+  const cx = 965, cy = 232, r = 150, s = 42;
+  const pts = [0, 1, 2, 3, 4].map((i) => [cx + Math.cos(-Math.PI / 2 + (i * 2 * Math.PI) / 5) * r, cy + Math.sin(-Math.PI / 2 + (i * 2 * Math.PI) / 5) * r]);
+  let web = '';
+  pts.forEach(([x, y], i) => pts.slice(i + 1).forEach(([X, Y]) => { web += `M${n(x)} ${n(y)}L${n(X)} ${n(Y)}`; }));
+  d.add(`<path d="${web}" fill="none" stroke="${OFF}" stroke-width="4" class="${L.line}"/>`);
+  // 1 leads, is killed, 3 takes over, 1 returns.
+  const cue = {
+    0: [[[0, OFF, OFF], [a, OFF, ON], [b, ON, OFF], [T - 0.3, OFF, OFF]], [[0, ON], [a, OFF], [b, OFF], [T - 0.3, ON]]],
+    2: [[[0, ON, OFF], [a, OFF, ON], [a + 1.6, ON, ON], [b, OFF, OFF], [T - 0.3, ON, OFF]], [[0, OFF], [a, ON], [a + 1.6, OFF], [b, ON], [T - 0.3, OFF]]],
+    x: [[[0, ON, OFF], [a, OFF, ON], [b, ON, OFF]], [[0, OFF], [a, ON], [b, OFF]]],
+  };
+  pts.forEach(([x, y], i) => {
+    const [box, ink] = cue[i] || cue.x;
+    d.add(`<rect x="${n(x - s)}" y="${n(y - s)}" width="${2 * s}" height="${2 * s}" fill="${i === 0 ? OFF : ON}" stroke="${OFF}" stroke-width="5" class="${d.track(box.map(([t, f, k]) => [t, `fill:${f};stroke:${k}`]))}"/>`);
+    d.text('poster', String(i + 1), x, y + 24, 66, { anchor: 'middle', fill: i === 0 ? ON : OFF, cls: d.track(ink.map(([t, f]) => [t, `fill:${f}`])) });
+  });
+  files['blackout.svg'] = d.render({ title: 'Play Blackout', desc: 'Blackout: 60 seconds, 5 nodes, break my database. The leader of five connected nodes is killed, the panel goes dark, another node is elected and the lights return. Press to play.' });
+}
+
 const out = path.join(root, 'assets/show');
 if (process.argv.includes('--check')) {
   const stale = Object.entries(files).filter(([f, s]) => !fs.existsSync(path.join(out, f)) || fs.readFileSync(path.join(out, f), 'utf8') !== s).map(([f]) => f);

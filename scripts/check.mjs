@@ -21,7 +21,9 @@ const anchors = new Set([...md.matchAll(/^#{1,3} (.+)$/gm)].map((m) => m[1].toLo
 
 // LinkedIn answers bots with 999; treat it as reachable-but-unverifiable.
 // github.com blob pages throttle bursts (503); the raw file proves the path exists.
-const remote = [...refs].filter((u) => /^https?:/.test(u)).map((u) => u.split('#')[0].replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, 'https://raw.githubusercontent.com/$1/'));
+// The game page is served from docs/ in this repo, so check the file instead.
+if (!fs.existsSync(path.join(root, 'docs/index.html'))) errors.push('missing docs/index.html');
+const remote = [...refs].filter((u) => /^https?:/.test(u) && !u.startsWith('https://madhavan20906.github.io/Madhavan20906') && !u.includes('/issues/new')).map((u) => u.split('#')[0].replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, 'https://raw.githubusercontent.com/$1/'));
 await Promise.all([...new Set(remote)].map(async (u) => {
   try {
     const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(90_000), headers: { 'user-agent': 'profile-link-check' } });

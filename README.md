@@ -1,25 +1,44 @@
 <!-- Yellow = the system is up. Black = it was just broken.
      Panels: edit scripts/build-show.mjs, then `npm run build && npm run check`.
+     Live board: game/referee plays each move, scripts/build-game.mjs draws it.
      Activity panel: redrawn every 6 hours by .github/workflows/live-lab.yml. -->
 
-<img src="assets/show/hero.svg" width="100%" alt="Madhavan P. The nine letters of the name act as a nine-node cluster. The leader is killed, the panel goes black, the other letters vote in a new leader, the lights return, and the dead letter comes back. I build systems, then I try to kill them.">
+<!-- GAME:START (drawn by scripts/build-game.mjs from game/state.json; do not edit by hand) -->
 
-The animation is slowed down. In [RaftKV](https://github.com/Madhavan20906/RaftKV), the real one, a five-node cluster has a new leader a median of **375 ms** after `kill -9`.
+<p align="center"><img src="assets/live/screen.svg?v=0-1" width="100%" alt="Madhavan P, written in nine letters that are nine live database nodes. 9 of 9 are running. I build systems, then I try to kill them."></p>
+
+<p align="center"><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20M%20%28node%201%29&amp;body=Press%20Create%20to%20kill%20M1.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/1.svg?v=0-1" width="10.9%" align="top" alt="kill M, node 1"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20A%20%28node%202%29&amp;body=Press%20Create%20to%20kill%20A2.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/2.svg?v=0-1" width="10.9%" align="top" alt="kill A, node 2"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20D%20%28node%203%29&amp;body=Press%20Create%20to%20kill%20D3.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/3.svg?v=0-1" width="10.9%" align="top" alt="kill D, node 3"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20H%20%28node%204%29&amp;body=Press%20Create%20to%20kill%20H4.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/4.svg?v=0-1" width="10.9%" align="top" alt="kill H, node 4"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20A%20%28node%205%29&amp;body=Press%20Create%20to%20kill%20A5.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/5.svg?v=0-1" width="10.9%" align="top" alt="kill A, node 5"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20V%20%28node%206%29&amp;body=Press%20Create%20to%20kill%20V6.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/6.svg?v=0-1" width="10.9%" align="top" alt="kill V, node 6"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20A%20%28node%207%29&amp;body=Press%20Create%20to%20kill%20A7.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/7.svg?v=0-1" width="10.9%" align="top" alt="kill A, node 7"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20N%20%28node%208%29&amp;body=Press%20Create%20to%20kill%20N8.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/8.svg?v=0-1" width="10.9%" align="top" alt="kill N, node 8"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20P%20%28node%209%29&amp;body=Press%20Create%20to%20kill%20P9.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/9.svg?v=0-1" width="10.9%" align="top" alt="kill P, node 9"></a></p>
+
+**Click a letter to kill it.** Each one is a real process in a nine-node [RaftKV](https://github.com/Madhavan20906/RaftKV) cluster whose disks live in this repo. Press **Create** on the issue that opens, and a GitHub Action runs `kill -9` on that node, then redraws this page in about a minute. Kill five and my whole name goes dark until somebody revives it.
+
+Nobody has pressed one yet. You could be the first name in the log.
+
+## Blackout
+
+<a href="https://madhavan20906.github.io/Madhavan20906/"><img src="assets/show/blackout.svg" width="100%" alt="Play Blackout: 60 seconds, 5 nodes, break my database."></a>
+
+**[Play it now](https://madhavan20906.github.io/Madhavan20906/)**, no sign-in needed. It runs RaftKV's actual Raft code in your browser: kill nodes, slice cables, and keep the cluster dark for as long as you can. Scores can't be faked, because the referee replays every move before posting one.
+
+The scoreboard is empty.
+
+<!-- GAME:END -->
+
+## Who did this
 
 I'm a third-year computer science student at Chennai Institute of Technology. I write databases, inference engines and AI tools from scratch, and then I attack them, because a test that can't fail proves nothing.
 
 **Looking for** ML systems, infrastructure and applied-AI roles. [madhavan20906@gmail.com](mailto:madhavan20906@gmail.com) or [LinkedIn](https://www.linkedin.com/in/madhavan-p).
 
-## Pick an attack
+## The attacks I ran
 
-Each one is real, and so is what happened next.
+You've had your turn. These are mine. Open one to watch it.
 
 <details>
 <summary><b>Cut the network in half.</b> RaftKV, a replicated database in Go</summary>
 <br>
 <a href="https://github.com/Madhavan20906/RaftKV"><img src="assets/show/raftkv.svg" width="100%" alt="RaftKV: five nodes are split two and three. The side with two refuses writes, the side with three elects a leader and continues. 649,134 operations under attack, 0 consistency violations."></a>
 
-Raft consensus written from scratch, with every node as its own process. I attacked it with `kill -9`, network splits, slow links and full disks for five one-minute runs, and a checker confirmed every client saw one consistent history. A simulator then replayed 30,000 random disasters with no failures.
+The database behind the letters at the top of this page. Raft consensus written from scratch, with every node as its own process. I attacked it with `kill -9`, network splits, slow links and full disks for five one-minute runs, and a checker confirmed every client saw one consistent history. A simulator then replayed 30,000 random disasters with no failures. After `kill -9` on the leader, a five-node cluster has a new one in a median of 375 ms.
 
 To check the checker, I switched off `fsync`. It caught the damage in 14 of 200 runs.
 

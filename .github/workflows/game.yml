@@ -1,0 +1,70 @@
+name: referee
+on:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: '23 * * * *' # turns the lights back on if nobody has for an hour
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+# One referee at a time. Each run plays every waiting move, so none are missed.
+concurrency:
+  group: referee
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: >-
+      github.event_name != 'issues' ||
+      startsWith(github.event.issue.title, 'kill ') ||
+      startsWith(github.event.issue.title, 'revive ') ||
+      github.event.issue.title == 'blackout score'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GOFLAGS: -mod=mod
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24.x'
+          cache-dependency-path: game/go.sum
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the referee and the real server
+        working-directory: game
+        run: |
+          go build -o bin/referee ./referee
+          go build -o bin/raftkv-server github.com/Madhavan20906/RaftKV/cmd/raftkv-server
+      # Issue text is untrusted: it goes through files and strict patterns, never through the shell.
+      - name: Play the waiting moves
+        run: |
+          gh issue list --state open --limit 100 --json number,title,body,author > "$RUNNER_TEMP/moves.json"
+          game/bin/referee -state game/state.json -disks game/disks -server game/bin/raftkv-server \
+            -moves "$RUNNER_TEMP/moves.json" -replies "$RUNNER_TEMP/replies.json"
+          node scripts/build-game.mjs
+      - name: Save the board
+        run: |
+          git add game/state.json game/disks assets/live README.md
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "[skip ci] game: move $(jq .moves game/state.json)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 3; done; exit 1
+      - name: Answer the players
+        run: |
+          jq -c '.[]' "$RUNNER_TEMP/replies.json" | while read -r r; do
+            num=$(jq -r .number <<<"$r")
+            jq -r .comment <<<"$r" > "$RUNNER_TEMP/c.md"
+            gh issue comment "$num" --body-file "$RUNNER_TEMP/c.md"
+            gh issue close "$num"
+          done

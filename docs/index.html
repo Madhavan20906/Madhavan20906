@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blackout: break Madhavan's database</title>
+<meta name="description" content="You have 60 seconds to break a replicated database. It runs the real Raft code from RaftKV, in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%23FFD400'/><rect x='4' width='4' height='8'/></svg>">
+<style>
+@font-face{font-family:Poster;src:url(poster.woff2);font-display:block}
+@font-face{font-family:Say;src:url(say.woff2);font-display:block}
+:root{--on:#FFD400;--off:#000;--ink:var(--off);--ground:var(--on)}
+body.dark{--ink:var(--on);--ground:var(--off)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--ground);color:var(--ink);font:600 20px/1.35 Say,"Arial Narrow",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) 20px 0;pointer-events:none}
+.num{font:900 clamp(54px,13vmin,120px)/.86 Poster,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.top div:last-child{text-align:right}
+.foot{position:fixed;inset:auto 0 0;padding:0 20px max(16px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;pointer-events:none}
+#say{min-height:1.35em;font-size:clamp(20px,3.4vmin,30px)}
+#power{display:flex;gap:5px}
+#power i{width:26px;height:26px;border:3px solid var(--ink);position:relative;overflow:hidden}
+#power i b{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(var(--f,0))}
+.sheet{position:fixed;inset:0;overflow:auto;background:var(--ground);touch-action:pan-y;padding:max(24px,env(safe-area-inset-top)) 24px 32px;display:grid;align-content:center}
+.sheet[hidden]{display:none}
+.sheet>div{max-width:760px;width:100%;margin:auto}
+h1,h2{font:900 clamp(76px,19vw,210px)/.82 Poster,Impact,sans-serif;text-transform:uppercase;margin-left:-.03em}
+h2{font-size:clamp(60px,13vw,150px)}
+.sheet p,.sheet ul{margin-top:18px;max-width:36em}
+ul{padding:0;list-style:none}li{margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+button,a.b{font:inherit;color:var(--ground);background:var(--ink);border:3px solid var(--ink);padding:10px 20px;cursor:pointer;text-decoration:none;min-height:48px;touch-action:manipulation}
+button.q,a.q{background:none;color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+label{display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:22px}
+input[type=checkbox]{appearance:none;width:30px;height:30px;border:3px solid var(--ink);flex:none;cursor:pointer}
+input:checked{background:var(--ink);box-shadow:inset 0 0 0 4px var(--ground)}
+a{color:inherit}
+small{font-size:16px}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Five database nodes joined by cables"></canvas>
+<div class="top" id="hud" hidden><div><span class="num" id="dark">0.0</span><br><small>seconds dark</small></div><div><span class="num" id="left">60</span><br><small>seconds left</small></div></div>
+<div class="foot" id="foot" hidden><div id="say" aria-live="polite"></div><div id="power" aria-label="Energy"></div></div>
+
+<section class="sheet" id="intro"><div>
+<h1>Blackout</h1>
+<p>Five nodes keep one database alive. You have 60 seconds to break it.</p>
+<ul>
+<li>Tap a node, or press 1 to 5, to kill it. It comes back.</li>
+<li>Swipe across a cable to cut it. It gets repaired.</li>
+<li>The filled node is the leader. No leader, no light.</li>
+</ul>
+<p>This is the real Raft code from <a href="https://github.com/Madhavan20906/RaftKV">RaftKV</a>, slowed down so you can see it. Your score is how long you keep it dark. Making it lose a saved write would be a real bug. 1,200 automated games have not found one.</p>
+<label><input type="checkbox" id="nosync"> Sabotage it first: turn off fsync, so nothing is really saved</label>
+<div class="row"><button id="go" disabled>Loading Raft…</button><button class="q" id="snd" aria-pressed="true">Sound on</button></div>
+</div></section>
+
+<section class="sheet" id="end" hidden><div>
+<h2 id="eh"></h2><p id="ep"></p><p id="eq"></p>
+<div class="row"><button id="again">Play again</button><a class="b q" id="post" target="_blank" rel="noopener">Post my score</a><button class="q" id="home">Change settings</button></div>
+<p><small id="en"></small></p>
+</div></section>
+
+<script src="wasm_exec.js"></script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),N=5;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let v=null,playing=false,last=0,acc=0,P=[],R=40,swipe=[],trail=[],msg='',msgT=0,sound=true,ac=null,fall=[0,0,0,0,0],prev=null,shake=0;
+
+// ---- sound: a mains hum that dies with the lights
+let hum=null;
+function audio(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  if(!hum){const o=ac.createOscillator(),o2=ac.createOscillator(),a=ac.createGain();o.type='sawtooth';o2.type='square';o.frequency.value=50;o2.frequency.value=100;const f=ac.createBiquadFilter();f.frequency.value=260;a.gain.value=0;o.connect(f);o2.connect(f);f.connect(a);a.connect(ac.destination);o.start();o2.start();hum={o,o2,a}}}catch(e){sound=false}}
+function humTo(vol,hz){if(!hum)return;const t=ac.currentTime;hum.a.gain.setTargetAtTime(sound?vol:0,t,.06);hum.o.frequency.setTargetAtTime(hz,t,.12);hum.o2.frequency.setTargetAtTime(hz*2,t,.12)}
+function thud(f0,f1,d,type='square',vol=.16){if(!ac||!sound)return;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(ac.destination);o.start(t);o.stop(t+d)}
+
+function size(){const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0);
+  const top=h<560?70:Math.min(150,h*.17),bot=96,H=h-top-bot,r=Math.min(w*.38,H*.42);R=Math.max(30,Math.min(62,r*.27));
+  const cx=w/2,cy=top+H/2+r*.06;P=[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r*1.02,cy+Math.sin(a)*r]});draw()}
+addEventListener('resize',size);
+
+for(let i=0;i<6;i++){const e=document.createElement('i');e.appendChild(document.createElement('b'));$('power').appendChild(e)}
+const say=t=>{msg=t;msgT=performance.now();$('say').textContent=t};
+
+function kill(i){if(!playing)return;const up=v.nodes[i].up,m=blackout.kill(i);if(m){say(m);thud(120,90,.08)}else if(up){fall[i]=performance.now();shake=calm?0:1;thud(190,38,.35);navigator.vibrate&&navigator.vibrate(30)}}
+function cut(a,b){if(!playing)return;const m=blackout.cut(a,b);if(m)say(m);else thud(1400,500,.07,'triangle',.2)}
+const cross=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+cv.addEventListener('pointerdown',e=>{if(!playing)return;cv.setPointerCapture(e.pointerId);const p=[e.clientX,e.clientY];const i=P.findIndex(q=>Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))<R+8);if(i>=0){kill(i);swipe=[]}else swipe=[p];trail=[]});
+cv.addEventListener('pointermove',e=>{if(!playing||!swipe.length)return;const p=[e.clientX,e.clientY],q=swipe[swipe.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])<6)return;
+  for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)if(cross(q,p,P[a],P[b]))cut(a,b);
+  swipe.push(p);trail.push([...p,performance.now()])});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{swipe=[]});
+addEventListener('keydown',e=>{if(playing&&e.key>='1'&&e.key<='5'&&!e.repeat)kill(+e.key-1)});
+
+function draw(){
+  const w=innerWidth,h=innerHeight,now=performance.now(),dark=v&&v.dark,ink=dark?'#FFD400':'#000',gr=dark?'#000':'#FFD400';
+  g.fillStyle=gr;g.fillRect(0,0,w,h);if(!v)return;
+  g.save();if(shake>.02){g.translate((Math.random()-.5)*14*shake,(Math.random()-.5)*14*shake);shake*=.86}
+  const cuts=new Map(v.cuts.map(c=>[c[0]+'-'+c[1],c[2]]));
+  g.strokeStyle=ink;g.lineCap='butt';
+  for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){const c=cuts.get(a+'-'+b),[x,y]=P[a],[X,Y]=P[b];g.lineWidth=c?3:4;g.globalAlpha=c?1:(v.nodes[a].up&&v.nodes[b].up?1:.25);
+    if(c){const k=.32-.0*c;g.beginPath();g.moveTo(x,y);g.lineTo(x+(X-x)*k,y+(Y-y)*k);g.moveTo(X,Y);g.lineTo(X+(x-X)*k,Y+(y-Y)*k);g.stroke();
+      const n=[-(Y-y),X-x],l=Math.hypot(...n);for(const s of[k,1-k]){const px=x+(X-x)*s,py=y+(Y-y)*s;g.beginPath();g.moveTo(px-n[0]/l*9,py-n[1]/l*9);g.lineTo(px+n[0]/l*9,py+n[1]/l*9);g.stroke()}
+    }else{g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}}
+  g.globalAlpha=1;
+  for(const[f,t,p,k]of v.net){const q=p/1000,x=P[f][0]+(P[t][0]-P[f][0])*q,y=P[f][1]+(P[t][1]-P[f][1])*q,s=k===0?4:k===1?7:9;
+    g.fillStyle=ink;if(k===2){g.fillStyle=gr;g.fillRect(x-s,y-s,2*s,2*s);g.lineWidth=4;g.strokeRect(x-s,y-s,2*s,2*s)}else g.fillRect(x-s,y-s,2*s,2*s)}
+  g.textAlign='center';g.textBaseline='alphabetic';
+  v.nodes.forEach((n,i)=>{const[x,y]=P[i],lead=n.role===3,t=(now-fall[i])/420;
+    g.save();g.translate(x,y);
+    if(!n.up){
+      g.fillStyle=gr;g.fillRect(-R,-R,2*R,2*R);g.setLineDash([8,7]);g.lineWidth=3;g.strokeStyle=ink;g.strokeRect(-R,-R,2*R,2*R);g.setLineDash([]);
+      const q=1-n.back/2600;g.fillStyle=ink;g.fillRect(-R,R-2*R*q*1,2*R,0);g.fillRect(-R,R-7,2*R*q,7);
+      if(t<1&&!calm){g.save();g.translate(0,t*t*h*.7);g.rotate(t*1.4*(i%2?1:-1));g.fillStyle=ink;g.fillRect(-R,-R,2*R,2*R);g.restore()}
+    }else{
+      const hop=n.role===1||n.role===2;const r=hop&&!calm?R*(1+.06*Math.sin(now/45)):R;
+      g.fillStyle=lead?ink:gr;g.fillRect(-r,-r,2*r,2*r);g.lineWidth=5;g.strokeStyle=ink;g.strokeRect(-r,-r,2*r,2*r);
+      g.fillStyle=lead?gr:ink;g.font=`900 ${R*1.55}px Poster,Impact`;g.fillText(i+1,0,R*.56);
+    }g.restore()});
+  g.restore();
+  trail=trail.filter(p=>now-p[2]<160);if(trail.length>1){g.strokeStyle=ink;for(let i=1;i<trail.length;i++){g.lineWidth=9*(1-(now-trail[i][2])/160);g.beginPath();g.moveTo(trail[i-1][0],trail[i-1][1]);g.lineTo(trail[i][0],trail[i][1]);g.stroke()}}
+}
+function hud(){
+  document.body.classList.toggle('dark',v.dark);$('dark').textContent=(v.darkMs/1000).toFixed(1);$('left').textContent=Math.ceil((60000-v.t)/1000);
+  [...$('power').children].forEach((e,i)=>e.style.setProperty('--f',Math.max(0,Math.min(1,v.energy-i))));
+  if(v.log!==prev&&performance.now()-msgT>900){prev=v.log;$('say').textContent=v.log}
+  humTo(v.dark?0:.028,v.dark?22:50);
+}
+function loop(t){if(!playing)return;acc=Math.min(acc+t-last,120);last=t;const was=v.dark,n=Math.floor(acc/10);acc-=n*10;
+  if(n)v=JSON.parse(blackout.frame(n));if(v.dark&&!was)thud(90,24,.7,'sawtooth',.2);if(!v.dark&&was)thud(60,130,.16);
+  hud();draw();if(v.over)return finish();requestAnimationFrame(loop)}
+function start(){audio();const seed=Math.floor(Math.random()*999999998)+1;v=JSON.parse(blackout.start(seed,$('nosync').checked));
+  $('intro').hidden=$('end').hidden=true;$('hud').hidden=$('foot').hidden=false;prev=null;msgT=0;fall.fill(0);acc=0;size();say($('nosync').checked?'fsync is off. Nothing is really saved.':'Go.');playing=true;last=performance.now();requestAnimationFrame(loop)}
+function finish(){playing=false;humTo(0,50);const r=JSON.parse(blackout.result()),s=(r.darkMs/1000).toFixed(1),broke=r.lost>0||r.broken;
+  document.body.classList.toggle('dark',!!broke);$('hud').hidden=$('foot').hidden=true;$('end').hidden=false;
+  if(broke){$('eh').textContent='You broke it';$('ep').textContent=r.broken?`The cluster contradicted itself: ${r.broken}.`:`It acknowledged ${r.acked} writes and lost ${r.lost} of them.`;
+    $('eq').textContent=r.noSync?'That is what fsync is for. With it switched on, this code has never lost a write. Try.':'With fsync on, that is a real bug. Please post this run: Madhavan needs to see it.'}
+  else{$('eh').textContent=s+'s dark';$('ep').textContent=`You killed ${r.kills} node${r.kills===1?'':'s'}. The cluster acknowledged ${r.acked} writes. I repaired everything and read them back from all five nodes.`;
+    $('eq').textContent=r.noSync?'Nothing lost, even without fsync. Kill faster: take the leader, then whoever replaces it.':'0 lost.'}
+  $('en').textContent='Posting opens a GitHub issue with your moves in it. A referee replays them to confirm the score.';
+  $('post').href='https://github.com/Madhavan20906/Madhavan20906/issues/new?title='+encodeURIComponent('blackout score')+'&body='+encodeURIComponent(`Press Create and the referee will replay this run.\n\nrun: ${r.code}`);
+  $('again').focus()}
+$('go').onclick=$('again').onclick=start;$('home').onclick=()=>{$('end').hidden=true;$('intro').hidden=false;document.body.classList.remove('dark')};
+$('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound)};
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)humTo(0,50)});
+size();
+const go=new Go(),bin=window.WASM_B64?Promise.resolve(Uint8Array.from(atob(WASM_B64),c=>c.charCodeAt(0))):fetch('blackout.wasm').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+Promise.all([bin,document.fonts.load('900 20px Poster'),document.fonts.load('20px Say')]).then(([b])=>WebAssembly.instantiate(b,go.importObject)).then(r=>{go.run(r.instance);$('go').disabled=false;$('go').textContent='Start breaking it'}).catch(()=>{$('go').textContent='Could not load. Refresh to retry.'});
+</script>
+</body>
+</html>

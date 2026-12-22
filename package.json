@@ -4,7 +4,8 @@
   "scripts": {
     "build": "node scripts/build-show.mjs",
     "live": "node scripts/build-live.mjs",
-    "check": "node scripts/build-show.mjs --check && node scripts/check.mjs"
+    "check": "node scripts/build-show.mjs --check && node scripts/check.mjs",
+    "board": "node scripts/build-game.mjs"
   },
   "repository": {
     "type": "git",
