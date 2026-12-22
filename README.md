@@ -29,14 +29,15 @@
 
 <!-- PRS:START -->
 <p align="center">
-<a href="https://github.com/vllm-project/vllm/pull/76686"><img src="assets/live/pr-1.svg?v=202612220835" width="49%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Tool Parser] Keep whitespace of string arguments in the dots tool parser"></a>
-<a href="https://github.com/vllm-project/vllm/pull/75629"><img src="assets/live/pr-2.svg?v=202612220835" width="49%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 2**31 elements"></a>
+<a href="https://github.com/vllm-project/vllm/pull/76686"><img src="assets/live/pr-1.svg?v=202612220836" width="49%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Tool Parser] Keep whitespace of string arguments in the dots tool parser"></a>
+<a href="https://github.com/vllm-project/vllm/pull/75629"><img src="assets/live/pr-2.svg?v=202612220836" width="49%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 231 elements"></a>
+<a href="https://github.com/rtklibexplorer/RTKLIB/pull/975"><img src="assets/live/pr-3.svg?v=202612220836" width="49%" align="top" alt="Pull request to rtklibexplorer/RTKLIB: Build and run on QNX 8.0, plus portability fixes that also help other platforms"></a>
 </p>
 <!-- PRS:END -->
 
 <p align="center">
 <!-- LIVE:START (cache-busted by scripts/build-live.mjs; don't edit the ?v= values by hand) -->
-<img src="assets/live/pulse.svg?v=202612220835" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
+<img src="assets/live/pulse.svg?v=202612220836" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
 <!-- LIVE:END -->
 </p>
 

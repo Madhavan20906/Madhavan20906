@@ -254,7 +254,7 @@
    },
    {
     "day": "2026-12-20",
-    "n": 78
+    "n": 79
    }
   ],
   "prs": [
@@ -270,9 +270,17 @@
     "repo": "vllm",
     "full": "vllm-project/vllm",
     "number": 75629,
-    "title": "[Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 2**31 elements",
+    "title": "[Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 231 elements",
     "state": "OPEN",
     "url": "https://github.com/vllm-project/vllm/pull/75629"
+   },
+   {
+    "repo": "RTKLIB",
+    "full": "rtklibexplorer/RTKLIB",
+    "number": 975,
+    "title": "Build and run on QNX 8.0, plus portability fixes that also help other platforms",
+    "state": "OPEN",
+    "url": "https://github.com/rtklibexplorer/RTKLIB/pull/975"
    }
   ]
  }
