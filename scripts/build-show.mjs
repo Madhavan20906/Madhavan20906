@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Doc, ON, OFF, paint, root, n } from './lib/svg.mjs';
-import { LEVEL, projectRun, slot, skillStack, climb, demo } from './lib/arcade.mjs';
+import { LEVEL, projectRun, slot, skillStack, climb, climbBlock, demo } from './lib/arcade.mjs';
 
 const W = 1200;
 const files = {};
@@ -146,13 +146,17 @@ const CAP = 396;
 files['run.svg'] = projectRun();
 LEVEL.forEach((p) => { files[`slot-${p.slug}.svg`] = slot(p); });
 files['skills.svg'] = skillStack();
-files['climb.svg'] = climb();
+Object.assign(files, climb());
 
 const out = path.join(root, 'assets/show');
+const readme = path.join(root, 'README.md'), md = fs.readFileSync(readme, 'utf8');
+const mdNew = md.replace(/(<!-- CLIMB:START[^>]*-->\n)[\s\S]*?(\n<!-- CLIMB:END -->)/, (_, a, b) => a + climbBlock() + b);
 if (process.argv.includes('--check')) {
   const stale = Object.entries(files).filter(([f, s]) => !fs.existsSync(path.join(out, f)) || fs.readFileSync(path.join(out, f), 'utf8') !== s).map(([f]) => f);
+  if (md !== mdNew) stale.push('README.md climb block');
   if (stale.length) { console.error(`stale: ${stale.join(', ')}. Run npm run build.`); process.exit(1); }
 } else {
   fs.mkdirSync(out, { recursive: true });
+  if (md !== mdNew) fs.writeFileSync(readme, mdNew);
   for (const [f, s] of Object.entries(files)) { fs.writeFileSync(path.join(out, f), s); console.log(f, (s.length / 1024).toFixed(0), 'KB'); }
 }

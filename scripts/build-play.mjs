@@ -36,7 +36,7 @@ svg.s{display:block;width:100%;max-height:72vh;overflow:visible;margin-top:auto}
 <svg class="s" viewBox="0 0 ${W} 490" role="group" aria-label="The letters of Madhavan P">${L.map(letter).join('')}
 <g id="cr"><path d="M-46 0V-50L-23-26 0-60 23-26 46-50V0z" fill="${PALE}" stroke="#000" stroke-width="6" stroke-linejoin="round"/></g><g id="rocks"></g><rect y="${G}" width="${W}" height="20" fill="#000"/></svg>
 <div style="background:#000;color:${PALE};padding:0 24px"><div id="cd"></div></div>
-<nav class="go"><a href="https://madhavan20906.github.io">Enter my website</a><a href="docs/">Break my other projects</a><a href="https://github.com/Madhavan20906">Do it for real on GitHub</a></nav>
+<nav class="go"><a href="https://madhavan20906.github.io/Portfolio/">Enter my website</a><a href="docs/">Break my other projects</a><a href="https://github.com/Madhavan20906">Do it for real on GitHub</a></nav>
 </main>
 <script>
 const L=${JSON.stringify(L.map((o, i) => ({ c: o.c, x: o.x, w: o.w, k: LETTERS[i] })))},TOP=${n(G - leg - cap)},G=${G},$=i=>document.getElementById(i),HOLD=[5200,4600,4150,3800,3550],COOL=720;
