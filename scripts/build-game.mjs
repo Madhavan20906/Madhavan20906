@@ -6,7 +6,6 @@ import path from 'node:path';
 import { Doc, FONTS, OFF, PALE, LETTERS, root, n } from './lib/svg.mjs';
 
 const REPO = 'https://github.com/Madhavan20906/Madhavan20906';
-const PLAY = 'https://madhavan20906.github.io/Madhavan20906/blackout/';
 const s = JSON.parse(fs.readFileSync(path.join(root, 'game/state.json'), 'utf8'));
 s.log ??= []; s.scores ??= [];
 const out = path.join(root, 'assets/live');
@@ -129,7 +128,6 @@ const md = `
 
 ${s.moves ? `<p align="center"><img src="assets/live/tally.svg?v=${v}" width="100%" alt="Letters killed: ${s.kills}. Blackouts: ${s.blackouts}. Writes promised: ${s.kept.length}. Writes lost: ${s.lost}."></p>` : ''}
 ${log ? `\n<details>\n<summary>Who did it</summary>\n<br>\n\n| Who | What they did | Next write accepted after |\n|---|---|---|\n${log}\n</details>\n` : ''}
-<p align="center"><a href="${PLAY}"><img src="assets/show/blackout.svg" width="100%" alt="Play Blackout: 60 seconds, 5 nodes, break my database."></a></p>
 ${board ? `\n| | Kept my database dark | For | Kills |\n|---|---|---|---|\n${board}\n` : ''}${s.brokenBy?.length ? `\n**Made it lose data with fsync on:** ${s.brokenBy.join(', ')}. I owe them a bug fix.\n` : ''}`;
 const file = path.join(root, 'README.md'), old = fs.readFileSync(file, 'utf8');
 const next = old.replace(/(<!-- GAME:START[^>]*-->)[\s\S]*?(<!-- GAME:END -->)/, (_, a, b) => `${a}\n${md}\n${b}`);

@@ -1,6 +1,6 @@
 <!-- Colour = the system is up. Black = it was just broken.
-     Panels and tiles: scripts/build-show.mjs. Live board: game/referee plays, scripts/build-game.mjs draws.
-     Activity and pull requests: scripts/build-live.mjs, every 6 hours. The games: docs/. -->
+     Self-playing games: scripts/lib/arcade.mjs. Live board: game/referee plays, scripts/build-game.mjs draws.
+     Commit bricks and pull request fights: scripts/build-live.mjs, every 6 hours. Playable versions: docs/. -->
 
 <!-- GAME:START (drawn by scripts/build-game.mjs from game/state.json; do not edit by hand) -->
 
@@ -12,36 +12,28 @@
 
 
 
-<p align="center"><a href="https://madhavan20906.github.io/Madhavan20906/blackout/"><img src="assets/show/blackout.svg" width="100%" alt="Play Blackout: 60 seconds, 5 nodes, break my database."></a></p>
 
 <!-- GAME:END -->
 
-<p align="center">
-<a href="https://madhavan20906.github.io/Madhavan20906/plug/"><img src="assets/show/tile-plug.svg" width="49%" align="top" alt="Play Pull the plug: cut the power to LSMDB, my storage engine, at any moment."></a>
-<a href="https://madhavan20906.github.io/Madhavan20906/pack/"><img src="assets/show/tile-pack.svg" width="49%" align="top" alt="Play Pack it: fit more chats into the memory of tinyserve, my LLM inference engine."></a>
-</p>
-<p align="center">
-<a href="https://madhavan20906.github.io/Madhavan20906/fake/"><img src="assets/show/tile-fake.svg" width="49%" align="top" alt="Play Real or fake: spot the invented citation before Verity does."></a>
-<a href="https://madhavan20906.github.io/Madhavan20906/smuggle/"><img src="assets/show/tile-smuggle.svg" width="49%" align="top" alt="Play Smuggle it: get an ID number past Tandem, my privacy guard."></a>
-</p>
+<p align="center"><img src="assets/show/run.svg" width="100%" alt="A self-playing level. The M from Madhavan runs and lands on five problems: crashes, power cuts, wasted memory, fake papers and data leaks. Each one unlocks the project that solved it: RaftKV, LSMDB, tinyserve, Verity and Tandem."></p>
 
-<p align="center"><a href="https://github.com/Madhavan20906/RaftKV"><img src="assets/show/dots.svg" width="100%" alt="30,000 dots, one per simulated disaster in RaftKV. None of them lost data."></a></p>
-
-<!-- PRS:START -->
-<p align="center">
-<a href="https://github.com/vllm-project/vllm/pull/76686"><img src="assets/live/pr-1.svg?v=202612220836" width="49%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Tool Parser] Keep whitespace of string arguments in the dots tool parser"></a>
-<a href="https://github.com/vllm-project/vllm/pull/75629"><img src="assets/live/pr-2.svg?v=202612220836" width="49%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 231 elements"></a>
-<a href="https://github.com/rtklibexplorer/RTKLIB/pull/975"><img src="assets/live/pr-3.svg?v=202612220836" width="49%" align="top" alt="Pull request to rtklibexplorer/RTKLIB: Build and run on QNX 8.0, plus portability fixes that also help other platforms"></a>
-</p>
-<!-- PRS:END -->
+<p align="center"><a href="https://github.com/Madhavan20906/RaftKV"><img src="assets/show/slot-raftkv.svg" width="19.6%" align="top" alt="RaftKV repository"></a><a href="https://github.com/Madhavan20906/LSMDB"><img src="assets/show/slot-lsmdb.svg" width="19.6%" align="top" alt="LSMDB repository"></a><a href="https://github.com/Madhavan20906/tinyserve"><img src="assets/show/slot-tinyserve.svg" width="19.6%" align="top" alt="tinyserve repository"></a><a href="https://github.com/Madhavan20906/Verity"><img src="assets/show/slot-verity.svg" width="19.6%" align="top" alt="Verity repository"></a><a href="https://github.com/Madhavan20906/Tandem"><img src="assets/show/slot-tandem.svg" width="19.6%" align="top" alt="Tandem repository"></a></p>
 
 <p align="center">
 <!-- LIVE:START (cache-busted by scripts/build-live.mjs; don't edit the ?v= values by hand) -->
-<img src="assets/live/pulse.svg?v=202612220836" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
+<img src="assets/live/bricks.svg?v=202612220845" width="100%" alt="A self-playing brick-breaker built from my real commit graph. Each brick is a day I contributed.">
 <!-- LIVE:END -->
 </p>
 
-<p align="center"><a href="mailto:madhavan20906@gmail.com"><img src="assets/show/hire.svg" width="100%" alt="Hire me. Third-year computer science student in Chennai, looking for ML systems and infrastructure roles. Email madhavan20906@gmail.com."></a></p>
+<p align="center"><img src="assets/show/skills.svg" width="100%" alt="Skills falling into place like blocks: Python, Rust, Go, PyTorch, Triton, FastAPI, Docker, Kotlin, TypeScript, React."></p>
+
+<!-- PRS:START -->
+<p align="center">
+<a href="https://github.com/vllm-project/vllm/pull/76686"><img src="assets/live/pr-1.svg?v=202612220845" width="32.4%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Tool Parser] Keep whitespace of string arguments in the dots tool parser"></a><a href="https://github.com/vllm-project/vllm/pull/75629"><img src="assets/live/pr-2.svg?v=202612220845" width="32.4%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 231 elements"></a><a href="https://github.com/rtklibexplorer/RTKLIB/pull/975"><img src="assets/live/pr-3.svg?v=202612220845" width="32.4%" align="top" alt="Pull request to rtklibexplorer/RTKLIB: Build and run on QNX 8.0, plus portability fixes that also help other platforms"></a>
+</p>
+<!-- PRS:END -->
+
+<p align="center"><a href="mailto:madhavan20906@gmail.com"><img src="assets/show/continue.svg" width="100%" alt="Hire me to continue: 9, 8, 7... Third-year computer science student in Chennai, looking for ML systems and infrastructure roles. Email madhavan20906@gmail.com."></a></p>
 
 <p align="center"><a href="mailto:madhavan20906@gmail.com">madhavan20906@gmail.com</a> &nbsp; <a href="https://www.linkedin.com/in/madhavan-p">LinkedIn</a> &nbsp; <a href="https://github.com/Madhavan20906?tab=repositories">All repositories</a></p>
 

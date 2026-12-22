@@ -1,8 +1,9 @@
-// Draws the demo screen, the game tiles and the attack panels. Colour = the system is up.
+// Draws the demo screen, the self-playing games and the attack panels. Colour = the system is up.
 // Black = it was just broken. Every number is from the named project's repo.
 import fs from 'node:fs';
 import path from 'node:path';
 import { Doc, FONTS, ON, OFF, PALE, LETTERS, paint, root, n } from './lib/svg.mjs';
+import { LEVEL, projectRun, slot, skillStack, continueScreen } from './lib/arcade.mjs';
 
 const W = 1200;
 const files = {};
@@ -225,135 +226,11 @@ const CAP = 396;
   files['tandem.svg'] = d.render({ title: 'Tandem: leak an ID number', desc: 'A message containing a made-up Aadhaar number is about to go to a cloud model. The panel goes black and three bars slam down over the digits. Of 263 disguised leaks tried, 2 still get through.' });
 }
 
-// ---------------------------------------------------------------- Blackout: the door to the game
-{
-  paint('blackout');
-  const T = 9, d = new Doc(W, H, T), a = 3, b = 5.4, L = d.lights([[a, b]]);
-  stage(d, L);
-  d.text('poster', 'BLACKOUT', M, 188, 180, { cls: L.ink });
-  d.text('say', '60 seconds. 5 nodes. Break my database.', M, 268, 42, { cls: L.ink });
-  d.add(`<rect x="${M}" y="312" width="190" height="84" fill="${OFF}" class="${L.ink}"/>`);
-  d.text('poster', 'PLAY', M + 95, 380, 70, { anchor: 'middle', fill: ON, cls: L.ground });
-  const cx = 965, cy = 232, r = 150, s = 42;
-  const pts = [0, 1, 2, 3, 4].map((i) => [cx + Math.cos(-Math.PI / 2 + (i * 2 * Math.PI) / 5) * r, cy + Math.sin(-Math.PI / 2 + (i * 2 * Math.PI) / 5) * r]);
-  let web = '';
-  pts.forEach(([x, y], i) => pts.slice(i + 1).forEach(([X, Y]) => { web += `M${n(x)} ${n(y)}L${n(X)} ${n(Y)}`; }));
-  d.add(`<path d="${web}" fill="none" stroke="${OFF}" stroke-width="4" class="${L.line}"/>`);
-  // 1 leads, is killed, 3 takes over, 1 returns.
-  const cue = {
-    0: [[[0, OFF, OFF], [a, OFF, ON], [b, ON, OFF], [T - 0.3, OFF, OFF]], [[0, ON], [a, OFF], [b, OFF], [T - 0.3, ON]]],
-    2: [[[0, ON, OFF], [a, OFF, ON], [a + 1.6, ON, ON], [b, OFF, OFF], [T - 0.3, ON, OFF]], [[0, OFF], [a, ON], [a + 1.6, OFF], [b, ON], [T - 0.3, OFF]]],
-    x: [[[0, ON, OFF], [a, OFF, ON], [b, ON, OFF]], [[0, OFF], [a, ON], [b, OFF]]],
-  };
-  pts.forEach(([x, y], i) => {
-    const [box, ink] = cue[i] || cue.x;
-    d.add(`<rect x="${n(x - s)}" y="${n(y - s)}" width="${2 * s}" height="${2 * s}" fill="${i === 0 ? OFF : ON}" stroke="${OFF}" stroke-width="5" class="${d.track(box.map(([t, f, k]) => [t, `fill:${f};stroke:${k}`]))}"/>`);
-    d.text('poster', String(i + 1), x, y + 24, 66, { anchor: 'middle', fill: i === 0 ? ON : OFF, cls: d.track(ink.map(([t, f]) => [t, `fill:${f}`])) });
-  });
-  files['blackout.svg'] = d.render({ title: 'Play Blackout', desc: 'Blackout: 60 seconds, 5 nodes, break my database. The leader of five connected nodes is killed, the panel goes dark, another node is elected and the lights return. Press to play.' });
-}
-
-// ---------------------------------------------------------------- game tiles, two per row
-{
-  const w = 600, h = 560, M = 34;
-  const tile = (slug, color, T, title, scene, alt, caps) => {
-    paint(color);
-    const d = new Doc(w, h, T);
-    d.add(`<rect width="${w}" height="${h}" fill="${ON}"/>`);
-    const L = scene(d);
-    const size = Math.min(118, 118 * ((w - 2 * M) / d.measure('poster', title, 118)));
-    d.text('poster', title, M, 38 + size * 0.8, size, { cls: L?.ink });
-    if (caps) d.captions(caps, M, 412, 44, L?.ink || '');
-    d.add(`<rect x="${M}" y="444" width="164" height="78" fill="${OFF}" class="${L?.ink || ''}"/>`);
-    d.text('poster', 'PLAY', M + 82, 507, 64, { anchor: 'middle', fill: ON, cls: L?.ground });
-    files[`tile-${slug}.svg`] = d.render({ title: title[0] + title.slice(1).toLowerCase(), desc: alt });
-  };
-  const top = 172, T = 8;
-
-  tile('plug', 'lsmdb', 8, 'PULL THE PLUG', (d) => {
-    const a = 3.6, b = 5, L = d.lights([[a, b]]);
-    d.body[0] = `<rect width="${w}" height="${h}" fill="${ON}" class="${L.ground}"/>`;
-    for (let i = 0; i < 10; i++) {
-      const s = 90, x = M + (i % 5) * (s + 20.5), y = top + Math.floor(i / 5) * (s + 14), t = 0.3 + i * 0.33, half = i === 9;
-      d.add(`<g opacity="${half ? 0 : 1}" class="${d.track([[0, 'opacity:0'], [t, 'opacity:1'], [a, 'opacity:0', 0.02], ...(half ? [] : [[b + i * 0.05, 'opacity:1', 0.04], [T - 0.3, 'opacity:0', 0.25]])])}"><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${half ? 'none' : OFF}" stroke="${OFF}" stroke-width="6"/>`);
-      d.text('poster', String(i + 1), x + s / 2, y + 73, 78, { anchor: 'middle', fill: half ? OFF : ON });
-      d.add('</g>');
-    }
-    return L;
-  }, 'A game: cut the power to a real storage engine at any of 91 moments. No saved write was lost.', [[0, 3.6, 'Saving…'], [3.6, 5, 'Power cut.'], [5, 8, '91 power cuts. 0 lost.']]);
-
-  tile('pack', 'tinyserve', 8, 'PACK IT', (d) => {
-    const cols = 16, rows = 4, s = 26, g = 7.7, used = [7, 4, 10, 4];
-    let k = 0, hollow = '';
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const x = M + c * (s + g), y = top + r * 48;
-      if (c < used[r]) {
-        const tx = M + Math.floor(k / rows) * (s + g) - x, ty = top + (k % rows) * 48 - y; k++;
-        d.add(`<rect x="${n(x)}" y="${y}" width="${s}" height="40" fill="${OFF}" transform="translate(${n(tx)} ${ty})" class="${d.track([[0, 'transform:none'], [2.6, `transform:translate(${n(tx)}px,${ty}px)`, 0.9], [T - 0.5, 'transform:none', 0.45]], { ease: 'cubic-bezier(.7,0,.2,1)' })}"/>`);
-      } else hollow += `M${n(x + 2)} ${y + 2}h${s - 4}v36h-${s - 4}z`;
-    }
-    d.add(`<path d="${hollow}" fill="none" stroke="${OFF}" stroke-width="3" opacity="0" class="${d.track([[0, 'opacity:1'], [2.6, 'opacity:0', 0.3], [T - 0.4, 'opacity:1', 0.3]])}"/>`);
-  }, 'A game: drag one slider and watch the memory an AI server wastes fall from 62 percent to under 1.', [[0, 2.6, '62% of memory wasted'], [2.6, 8, '0.94% wasted']]);
-
-  tile('fake', 'verity', 9, 'REAL OR FAKE', (d) => {
-    const cards = [['Cognitive load theory and', 'digital learning environments', 'FAKE'], ['Diffusion Tensor Imaging in', 'Episodic Cluster Headache', 'REAL'], ['Microbiome diversity in', 'rural populations', 'FAKE']];
-    d.add(`<rect x="${M}" y="${top}" width="${w - 2 * M}" height="186" fill="none" stroke="${OFF}" stroke-width="6"/>`);
-    cards.forEach(([a, b, v], i) => {
-      const t = i * 3, on = (x) => (i === 0 ? [[0, x ? 'opacity:0' : 'opacity:1'], ...(x ? [[1.6, 'opacity:1', 0.04]] : []), [3, 'opacity:0', 0.04]] : [[0, 'opacity:0'], [t + (x ? 1.6 : 0), 'opacity:1', 0.04], ...(t + 3 < 9 ? [[t + 3, 'opacity:0', 0.04]] : [])]);
-      d.add(`<g opacity="${i === 0 ? 1 : 0}" class="${d.track(on(false))}">`);
-      d.text('say', a, M + 24, top + 58, 39, { max: 490 }); d.text('say', b, M + 24, top + 104, 39, { max: 490 });
-      d.add('</g>');
-      d.add(`<g opacity="${i === 0 ? 1 : 0}" class="${d.track(on(true))}"><g transform="rotate(-6 440 ${top + 150})"><rect x="344" y="${top + 98}" width="192" height="92" fill="${OFF}"/>`);
-      d.text('poster', v, 440, top + 174, 84, { anchor: 'middle', fill: ON });
-      d.add('</g></g>');
-    });
-  }, 'A game: guess which academic citations are real and which were invented.', [[0, 9, 'AI invents papers. Spot them.']]);
-
-  tile('smuggle', 'tandem', 8, 'SMUGGLE IT', (d) => {
-    // One cell per attack in the 263-case corpus. Hollow cells got through: 108 at first, 2 now.
-    const cols = 27, s = 14.6, g = 5.3; let solid = '', fixed = '', open = '';
-    const leak = new Set(); for (let i = 0, x = 7; i < 108; i++) { do { x = (x * 73 + 41) % 263; if (leak.has(x)) x = (x + 1) % 263; } while (leak.has(x)); leak.add(x); }
-    const still = [...leak].slice(40, 42);
-    for (let i = 0; i < 263; i++) {
-      const x = M + (i % cols) * (s + g), y = top + Math.floor(i / cols) * (s + g), sq = `M${n(x)} ${n(y)}h${s}v${s}h-${s}z`;
-      if (!leak.has(i)) solid += sq; else if (still.includes(i)) open += sq; else fixed += sq;
-    }
-    d.add(`<path d="${solid}" fill="${OFF}"/><path d="${fixed}" fill="none" stroke="${OFF}" stroke-width="2"/><path d="${open}" fill="${PALE}" stroke="${OFF}" stroke-width="3"/>`);
-    d.add(`<path d="${fixed}" fill="${OFF}" class="${d.track([[0, 'opacity:0'], [2.8, 'opacity:1', 0.7], [T - 0.4, 'opacity:0', 0.3]])}"/>`);
-  }, 'A game: disguise an ID number and try to get it past a privacy guard. Of 263 attacks, 108 got through at first and 2 do now.', [[0, 2.8, '263 attacks. 108 got through.'], [2.8, 8, '2 still do. Find a third.']]);
-}
-
-// ---------------------------------------------------------------- 30,000 dots
-{
-  paint('raftkv');
-  const T = 10, w = 1200, cols = 250, rows = 120, c = 4.48, x0 = 40, y0 = 40, H2 = 700, d = new Doc(w, H2, T);
-  // Ten colour bands of 25 x 120 dots: 30,000 in all.
-  d.add(`<rect width="${w}" height="${H2}" fill="${OFF}"/>`);
-  for (let b = 0; b < 10; b++) {
-    const col = LETTERS[b % 9], bw = 25 * c;
-    d.defs.push(`<pattern id="p${b}" x="${n(x0 + b * bw)}" y="${y0}" width="${c}" height="${c}" patternUnits="userSpaceOnUse"><rect width="3.4" height="3.4" fill="${col}"/></pattern>`);
-    d.add(`<rect x="${n(x0 + b * bw)}" y="${y0}" width="${n(bw)}" height="${n(rows * c)}" fill="url(#p${b})"/>`);
-  }
-  // Unchecked dots stay dim until the scanner has passed them.
-  d.defs.push(`<clipPath id="field"><rect x="${x0}" y="${y0}" width="${n(cols * c)}" height="${n(rows * c)}"/></clipPath>`);
-  d.add(`<g clip-path="url(#field)"><rect x="${x0}" y="${y0}" width="${n(cols * c)}" height="${n(rows * c)}" fill="${OFF}" opacity="0" class="${d.track([[0, 'transform:none;opacity:.78'], [0.4, `transform:translateX(${n(cols * c)}px);opacity:.78`, 5]], { ease: 'linear' })}"/></g>`);
-  // A scanner looks for a red one. There isn't any.
-  d.add(`<rect x="${x0}" y="${y0 - 14}" width="8" height="${n(rows * c + 28)}" fill="${PALE}" opacity="0" class="${d.track([[0, 'transform:none;opacity:1'], [0.4, `transform:translateX(${n(cols * c)}px);opacity:1`, 5], [5.6, `transform:translateX(${n(cols * c)}px);opacity:0`, 0.2]], { ease: 'linear' })}"/>`);
-  d.captions([[0, 5.6, 'One dot per simulated disaster. Which one lost data?'], [5.6, T, '30,000 disasters. 0 lost data.']], x0, 652, 53, '');
-  d.body = d.body.map((s) => s.replace(`<g fill="${OFF}">`, `<g fill="${PALE}">`));
-  files['dots.svg'] = d.render({ title: '30,000 simulated disasters', desc: 'Thirty thousand dots, one for each randomised RaftKV simulation with crashes, network splits and lost messages. A scanner crosses them looking for one that lost data. There are none.' });
-}
-
-// ---------------------------------------------------------------- the ask, and the doors
-{
-  paint('blackout');
-  const T = 9 * 1.1, d = new Doc(1200, 330, T);
-  const cyc = d.track(LETTERS.map((c, i) => [i * 1.1, `fill:${c}`, i ? 0.25 : 0]));
-  d.add(`<rect width="1200" height="330" fill="${LETTERS[0]}" class="${cyc}"/>`);
-  d.text('poster', 'HIRE ME', 44, 196, 204);
-  d.text('say', 'Third-year CSE, Chennai. ML systems and infrastructure.', 48, 282, 48, { max: 1100 });
-  files['hire.svg'] = d.render({ title: 'Hire me', desc: 'Hire me. Third-year computer science student in Chennai, looking for ML systems and infrastructure roles. Opens an email.' });
-}
+// ---------------------------------------------------------------- the arcade (see lib/arcade.mjs)
+files['run.svg'] = projectRun();
+LEVEL.forEach((p) => { files[`slot-${p.slug}.svg`] = slot(p); });
+files['skills.svg'] = skillStack();
+files['continue.svg'] = continueScreen();
 
 const out = path.join(root, 'assets/show');
 if (process.argv.includes('--check')) {

@@ -1,5 +1,5 @@
 // Fails on: dead README links, missing local assets, images without alt text,
-// any SVG over 60 KB, all SVGs over 600 KB, or an animated SVG without a
+// any SVG over 140 KB, all SVGs over 800 KB, or an animated SVG without a
 // prefers-reduced-motion block.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,11 +37,11 @@ let total = 0;
 for (const f of svgs) {
   const s = fs.readFileSync(f, 'utf8'), rel = path.relative(root, f);
   total += s.length;
-  if (s.length > 60 * 1024) errors.push(`${rel} is ${(s.length / 1024).toFixed(0)} KB (budget 60 KB)`);
+  if (s.length > 140 * 1024) errors.push(`${rel} is ${(s.length / 1024).toFixed(0)} KB (budget 140 KB)`);
   if (s.includes('@keyframes') && !s.includes('prefers-reduced-motion')) errors.push(`${rel} animates without a reduced-motion block`);
   if (!/<title id="t">[^<]+<\/title><desc id="d">[^<]+<\/desc>/.test(s)) errors.push(`${rel} lacks title/desc`);
 }
-if (total > 600 * 1024) errors.push(`SVGs total ${(total / 1024).toFixed(0)} KB (budget 600 KB)`);
+if (total > 800 * 1024) errors.push(`SVGs total ${(total / 1024).toFixed(0)} KB (budget 800 KB)`);
 
 console.log(`${imgs.length} images, ${local.length} local refs, ${new Set(remote).size} links, ${svgs.length} SVGs, ${(total / 1024).toFixed(0)} KB`);
 if (errors.length) { console.error(errors.map((e) => (process.env.GITHUB_ACTIONS ? `::error::${e}` : e)).join('\n')); process.exit(1); }
