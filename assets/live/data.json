@@ -1,15 +1,15 @@
 {
- "stamp": "2026-12-22 08:00 UTC",
+ "stamp": "2026-12-22 13:00 UTC",
  "data": {
   "now": {
-   "name": "Verity",
-   "desc": "Verity verifies every citation in an essay or paper. It checks that each source exists, that the reference details are correct, that the paper hasn't been retracted, and that the source actually supports the claim it's cited for, backing every verdict with a verified quote. Verification, not accusation: no AI detection, just evidence.",
-   "lang": "TypeScript",
+   "name": "inference-contrib-notes",
+   "desc": "Private notes for Project 4 (inference-engine contributions)",
+   "lang": "Jupyter Notebook",
    "pushed": "2026-12-22"
   },
   "week": {
-   "commits": 150,
-   "repos": 9,
+   "commits": 162,
+   "repos": 10,
    "langs": [
     [
      "TypeScript",
@@ -17,7 +17,11 @@
     ],
     [
      "Jupyter Notebook",
-     19
+     24
+    ],
+    [
+     "HTML",
+     7
     ],
     [
      "C",
@@ -254,10 +258,10 @@
    },
    {
     "day": "2026-12-20",
-    "n": 81
+    "n": 92
    }
   ],
-  "total": 1308,
+  "total": 1319,
   "days": [
    [
     "2026-07-12",
@@ -913,7 +917,7 @@
    ],
    [
     "2026-12-22",
-    27
+    38
    ]
   ],
   "prs": [
