@@ -109,7 +109,7 @@ Two open pull requests to [vLLM](https://github.com/vllm-project/vllm), both wai
 ## Still running
 
 <!-- LIVE:START (cache-busted by scripts/build-live.mjs; don't edit the ?v= values by hand) -->
-<img src="assets/live/pulse.svg?v=202612220817" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
+<img src="assets/live/pulse.svg?v=202612220819" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
 <!-- LIVE:END -->
 
 <sub>Redrawn every 6 hours from the GitHub API by <a href=".github/workflows/live-lab.yml">this workflow</a>.</sub>
