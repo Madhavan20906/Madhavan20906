@@ -2,7 +2,7 @@
   "name": "madhavan20906-profile",
   "version": "1.0.0",
   "scripts": {
-    "build": "node scripts/build-show.mjs",
+    "build": "node scripts/build-show.mjs && node scripts/build-play.mjs",
     "live": "node scripts/build-live.mjs",
     "check": "node scripts/build-show.mjs --check && node scripts/check.mjs",
     "board": "node scripts/build-game.mjs"

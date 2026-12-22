@@ -19,6 +19,8 @@ jobs:
   play:
     if: >-
       github.event_name != 'issues' ||
+      startsWith(github.event.issue.title, 'hit ') ||
+      startsWith(github.event.issue.title, 'help up ') ||
       startsWith(github.event.issue.title, 'kill ') ||
       startsWith(github.event.issue.title, 'revive ') ||
       github.event.issue.title == 'blackout score'

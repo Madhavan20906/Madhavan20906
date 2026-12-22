@@ -92,7 +92,7 @@ type Reply struct {
 }
 
 var (
-	moveRe  = regexp.MustCompile(`^(kill|revive) [A-Z] \(node ([1-9])\)$`)
+	moveRe  = regexp.MustCompile(`^(hit|help up|kill|revive) [A-Z] \(node ([1-9])\)$`)
 	scoreRe = regexp.MustCompile(`(?m)^run: ([sx]\d{1,9}:[0-9kc.]{0,900})\s*$`)
 	loginRe = regexp.MustCompile(`^[A-Za-z0-9-]{1,39}$`)
 )
@@ -107,7 +107,14 @@ type referee struct {
 }
 
 func addr(i int) string { return fmt.Sprintf("127.0.0.1:%d", basePort+i) }
-func name(i int) string { return fmt.Sprintf("%c%d", letters[i-1], i) }
+
+// name is what a visitor would call a letter: "H", or "the second A".
+func name(i int) string {
+	if n, ok := map[int]string{2: "first", 5: "second", 7: "third"}[i]; ok {
+		return "the " + n + " A"
+	}
+	return string(letters[i-1])
+}
 
 func (r *referee) start(i int) {
 	var members []string
@@ -202,11 +209,11 @@ func (r *referee) play(who, did string, i int) string {
 	s := r.st
 	switch {
 	case did == "kill" && s.Dark:
-		return "The lights are already out, so there is nothing left to kill. Revive a letter instead."
+		return "The lights are already out. Try helping a letter up instead."
 	case did == "kill" && !s.Up[i-1]:
-		return fmt.Sprintf("%s is already down. Somebody got there first.", name(i))
+		return fmt.Sprintf("Somebody already got %s. Pick another one.", name(i))
 	case did == "revive" && s.Up[i-1]:
-		return fmt.Sprintf("%s is already running. Somebody got there first.", name(i))
+		return fmt.Sprintf("Somebody already helped %s up. Pick another one.", name(i))
 	}
 	s.Moves++
 	ev := Event{N: s.Moves, Who: who, Did: did, Node: i, Before: s.Up, LeaderBefore: s.Leader, DarkBefore: s.Dark}
@@ -266,20 +273,20 @@ func (r *referee) story(ev Event) string {
 	left := r.up()
 	switch {
 	case ev.Did == "kill" && ev.DarkAfter:
-		fmt.Fprintf(&b, "You killed **%s**, and that was the one that mattered. Only %d of 9 are left, which is not a majority, so the cluster refused my next write.\n\n**The profile is now dark** until somebody revives a letter.", name(ev.Node), left)
+		fmt.Fprintf(&b, "You knocked out **%s**, and that was the fifth. Only %d of 9 are standing, which is not a majority, so my database refused the next write.\n\n**The profile is now dark** until somebody helps a letter up.", name(ev.Node), left)
 	case ev.Did == "kill" && ev.LeaderBefore == ev.Node:
-		fmt.Fprintf(&b, "You killed the leader. **%s** died by SIGKILL, **%s** took over in term %d, and your move was written down **%d ms** after the kill.", name(ev.Node), name(ev.LeaderAfter), ev.Term, ev.Ms)
+		fmt.Fprintf(&b, "You took down the king. Your rock was a real `kill -9` on **%s**. The others elected **%s** (term %d) and saved your move **%d ms** later.", name(ev.Node), name(ev.LeaderAfter), ev.Term, ev.Ms)
 	case ev.Did == "kill":
-		fmt.Fprintf(&b, "**%s** is dead. It was not leading, so your move was written down %d ms later as if nothing had happened. %d of 9 left; the lights go out below 5.", name(ev.Node), ev.Ms, left)
+		fmt.Fprintf(&b, "You knocked out **%s** with a real `kill -9`. It was not the king, so the others saved your move %d ms later as if nothing had happened. %d of 9 are standing; the lights go out below 5.", name(ev.Node), ev.Ms, left)
 	case ev.DarkBefore && !ev.DarkAfter:
-		fmt.Fprintf(&b, "**The lights are back on.** %s made it five, and %s was elected. The first write was accepted %d ms after you pressed the key.", name(ev.Node), name(ev.LeaderAfter), ev.Ms)
+		fmt.Fprintf(&b, "**The lights are back on.** %s made it five, and %s was elected. It took %d ms.", name(ev.Node), name(ev.LeaderAfter), ev.Ms)
 	case ev.DarkAfter:
-		fmt.Fprintf(&b, "**%s** is up, but %d of 9 is still not a majority. %d more to go.", name(ev.Node), left, quorum-left)
+		fmt.Fprintf(&b, "You helped up **%s**. %d of 9 are standing, and it takes 5. %d more to go.", name(ev.Node), left, quorum-left)
 	default:
-		fmt.Fprintf(&b, "**%s** restarted from its own disk and caught up. %d of 9 running.", name(ev.Node), left)
+		fmt.Fprintf(&b, "You helped up **%s**. It read its own disk and caught up on what it missed. %d of 9 are standing.", name(ev.Node), left)
 	}
 	if !ev.DarkAfter {
-		fmt.Fprintf(&b, "\n\nI then read back all %d writes this cluster has ever acknowledged. **%d lost.**", len(r.st.Kept), r.st.Lost)
+		fmt.Fprintf(&b, "\n\nThen I read back all %d moves anyone has ever made here. **%d lost.** Each letter is a process of [RaftKV](https://github.com/Madhavan20906/RaftKV), a database I wrote.", len(r.st.Kept), r.st.Lost)
 	}
 	b.WriteString("\n\n[Back to the board](https://github.com/Madhavan20906)")
 	return b.String()
@@ -379,7 +386,11 @@ func main() {
 		t := strings.TrimSpace(is.Title)
 		if m := moveRe.FindStringSubmatch(t); m != nil {
 			i, _ := strconv.Atoi(m[2])
-			jobs = append(jobs, job{is, m[1], i})
+			did := "kill"
+			if m[1] == "help up" || m[1] == "revive" {
+				did = "revive"
+			}
+			jobs = append(jobs, job{is, did, i})
 			needCluster = true
 		} else if t == "blackout score" {
 			jobs = append(jobs, job{is: is})

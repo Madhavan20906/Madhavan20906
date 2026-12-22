@@ -208,17 +208,116 @@ export function bossFight(p, i) {
   return d.render({ title: `${p.full} #${p.number}`, desc: `A fight against a bug in ${p.full}: ${p.title}. ${merged ? 'Merged' : 'Open, in review'}.` });
 }
 
-// ------------------------------------------------ continue?
-export function continueScreen() {
-  const T = 10, W = 1200, H = 400, d = new Doc(W, H, T);
-  d.add(`<rect width="${W}" height="${H}" fill="${LETTERS[0]}" class="${d.track(LETTERS.concat(LETTERS[0]).map((c, i) => [i, `fill:${c}`, i ? 0.06 : 0]))}"/>`);
-  d.text('poster', 'HIRE ME', 44, 206, 210);
-  d.text('say', 'to continue', 50, 270, 56);
-  d.text('say', 'Third-year CSE, Chennai. ML systems and infrastructure.', 50, 352, 37, { max: 860 });
-  for (let i = 0; i < 10; i++) {
-    d.add(`<g opacity="${i === 0 ? 1 : 0}" class="${d.track([[0, i ? 'opacity:0' : 'opacity:1'], ...(i ? [[i, 'opacity:1', 0.01]] : []), ...(i < 9 ? [[i + 1, 'opacity:0', 0.01]] : [])])}">`);
-    d.text('poster', String(9 - i), 1040, 330, 380, { anchor: 'middle' });
+// ------------------------------------------------ the crowd at the top
+// Nine letters with eyes and legs. One wears the crown (the leader). A rock knocks
+// a letter flat; if it was the king, the rest vote and the crown moves on.
+// spec: { T, once, up:[bool x9], crown:[[t, i|-1]], life:[[t, i, bool]], dark:[[t, bool]],
+//         rocks:[[t, i]], hops:[t], caps:[[from, to, text]], title, desc }
+const NAME = [...'MADHAVANP'];
+export function crowd(spec) {
+  const { T } = spec, W = 1200, H = 560, G = 424, M = 44, d = new Doc(W, H, T), f = FONTS.poster;
+  const sp = 0.1, gap = 0.035, adv = NAME.map((c) => f.getAdvanceWidth(c, 1)), size = (W - 2 * M) / (adv.reduce((a, b) => a + b, 0) + gap * 8 + sp);
+  const cap = (f.charToGlyph('H').getMetrics().yMax / f.unitsPerEm) * size, leg = 34, top = G - leg - cap;
+  let x = M; const L = NAME.map((c, i) => { if (i === 8) x += sp * size; const o = { c, x, w: adv[i] * size, p: f.getPath(c, 0, -leg, size).toPathData(1) }; x += o.w + gap * size; return o; });
+  const at = (list, t) => list.filter(([q]) => q <= t).at(-1);
+  const kingAt = (t) => { const k = spec.crown.filter(([q, i]) => q <= t && i >= 0).at(-1); return k ? k[1] : spec.crown.find(([, i]) => i >= 0)?.[1] ?? 3; };
+  const darkAt = (t) => at(spec.dark, t)[1];
+  const skyAt = (t) => (darkAt(t) ? OFF : LETTERS[kingAt(t)]);
+  const uniq = (a) => [...new Set(a)].sort((p, q) => p - q);
+  const skyT = uniq([0, ...spec.dark.map((q) => q[0]), ...spec.crown.map((q) => q[0])]);
+  d.add(`<rect width="${W}" height="${H}" fill="${skyAt(T)}" class="${d.track(skyT.map((t) => [t, `fill:${skyAt(t)}`]))}"/><rect y="${G}" width="${W}" height="${H - G}" fill="${OFF}"/><path d="M0 ${G}H${W}" stroke="${PALE}" stroke-width="5"/>`);
+
+  L.forEach((o, i) => {
+    const life = [[0, spec.up[i]], ...spec.life.filter((q) => q[1] === i).map(([t, , v]) => [t, v])], end = life.at(-1)[1];
+    // A ghost outline keeps the name readable while a letter is flat.
+    d.add(`<g transform="translate(${n(o.x)} ${G})" opacity="${end ? 0 : 1}" class="${d.track(life.map(([t, v]) => [t, `opacity:${v ? 0 : 1}`, 0.2]))}"><path d="${o.p}" fill="none" stroke-width="3" stroke="${darkAt(T) ? LETTERS[i] : OFF}" class="${d.track(spec.dark.map(([t, k]) => [t, `stroke:${k ? LETTERS[i] : OFF}`]))}"/></g>`);
+    const squash = life.map(([t, v], j) => [t, v ? 'transform:none' : 'transform:scale(1.18,.09)', j && !v ? 0.07 : 0.3]);
+    // Stretch past full height on the way back up.
+    const pop = squash.flatMap((q, j) => (j && life[j][1] ? [[q[0], 'transform:scale(.88,1.14)', 0.22], [q[0] + 0.23, 'transform:none', 0.14]] : [q]));
+    const hop = [[0, 'transform:none']];
+    spec.hops.forEach((h) => { if (at(life, h)[1]) { const t = h + ((i * 5) % 9) * 0.09; hop.push([t, 'transform:translateY(-34px)', 0.14], [t + 0.15, 'transform:none', 0.14], [t + 0.42, 'transform:translateY(-18px)', 0.1], [t + 0.53, 'transform:none', 0.1]); } });
+    const ink = d.track(spec.dark.map(([t, k]) => [t, `fill:${k ? LETTERS[i] : OFF};stroke:${k ? LETTERS[i] : OFF}`]));
+    const base = darkAt(T) ? LETTERS[i] : OFF, ey = -leg - cap * 0.62, r = Math.min(15, o.w * 0.15), e1 = o.w * 0.5 - r * 1.25, e2 = o.w * 0.5 + r * 1.25;
+    const look = [[0, 'transform:none']]; spec.rocks.forEach(([t]) => look.push([t - 0.75, `transform:translateY(${n(-r * 0.4)}px)`, 0.1], [t + 0.5, 'transform:none', 0.1]));
+    d.add(`<g transform="translate(${n(o.x)} ${G})"><g style="transform-origin:${n(o.w / 2)}px 0"${end ? '' : ' transform="translate(0 0) scale(1 .09)"'} class="${d.track(pop, { ease: 'ease-in' })}">${hop.length > 1 ? `<g class="${d.track(hop)}">` : '<g>'}<g fill="${base}" stroke="${base}" class="${ink}"><path d="${o.p}" stroke="none"/><path d="M${n(o.w * 0.3)} ${-leg - 3}V-4h12M${n(o.w * 0.66)} ${-leg - 3}V-4h12" fill="none" stroke-width="9"/></g><g stroke="${OFF}" stroke-width="3" fill="${PALE}"><circle cx="${n(e1)}" cy="${n(ey)}" r="${n(r)}"/><circle cx="${n(e2)}" cy="${n(ey)}" r="${n(r)}"/></g><g fill="${OFF}" class="${d.track(look)}"><circle cx="${n(e1 + 2)}" cy="${n(ey)}" r="${n(r * 0.48)}"/><circle cx="${n(e2 + 2)}" cy="${n(ey)}" r="${n(r * 0.48)}"/></g></g></g></g>`);
+  });
+
+  // The crown: sits on the king, floats while there is none.
+  const seat = (i) => `transform:translate(${n(L[i].x + L[i].w / 2)}px,${n(top - 3)}px) rotate(0deg)`, loose = (i) => `transform:translate(${n(L[i].x + L[i].w / 2)}px,${n(top - 62)}px) rotate(18deg)`;
+  const cr = spec.crown.map(([t, i], j) => { const from = kingAt(t); return i >= 0 ? [t, seat(i), j ? 0.42 : 0] : [t, loose(from), 0.16]; });
+  const fin = spec.crown.at(-1), endC = fin[1] >= 0 ? [L[fin[1]].x + L[fin[1]].w / 2, top - 3, 0] : [L[kingAt(T)].x + L[kingAt(T)].w / 2, top - 62, 18];
+  d.add(`<g transform="translate(${n(endC[0])} ${n(endC[1])}) rotate(${endC[2]})" class="${d.track(cr, { ease: 'cubic-bezier(.3,-.3,.4,1)' })}"><path d="M-46 0V-50L-23-26 0-60 23-26 46-50V0z" fill="${PALE}" stroke="${OFF}" stroke-width="6" stroke-linejoin="round"/><path d="M-30-11h60" stroke="${OFF}" stroke-width="6"/></g>`);
+
+  // Rocks.
+  spec.rocks.forEach(([t, i]) => {
+    const cx = L[i].x + L[i].w / 2, rx = i > 4 ? -1 : 1;
+    d.add(`<g opacity="0" class="${d.track([[0, `transform:translate(${n(cx)}px,-90px) rotate(0deg);opacity:0`], [t - 0.62, `transform:translate(${n(cx)}px,-90px) rotate(0deg);opacity:1`, 0.01], [t - 0.6, `transform:translate(${n(cx)}px,${G - 66}px) rotate(${rx * 60}deg);opacity:1`, 0.6], [t + 0.05, `transform:translate(${n(cx + rx * 60)}px,${G - 150}px) rotate(${rx * 120}deg);opacity:1`, 0.22], [t + 0.28, `transform:translate(${n(cx + rx * 130)}px,${G + 170}px) rotate(${rx * 260}deg);opacity:1`, 0.42], [t + 0.72, `transform:translate(${n(cx)}px,-90px);opacity:0`, 0.01]], { ease: 'cubic-bezier(.5,.05,.8,.6)' })}"><path d="M-58-18L-30-56 22-60 58-24 52 26 14 56-36 48-62 14z" fill="#8C8A94" stroke="${OFF}" stroke-width="6" stroke-linejoin="round"/><path d="M-28-22L-6-8-14 18M22-30l10 20" fill="none" stroke="${OFF}" stroke-width="5"/></g>`);
+  });
+  spec.caps.forEach(([a, b, str], j) => {
+    const last = j === spec.caps.length - 1, cues = a === 0 ? [[0, 'opacity:1'], [b, 'opacity:0', 0.05]] : [[0, 'opacity:0'], [a, 'opacity:1', 0.05], ...(b < T ? [[b, 'opacity:0', 0.05]] : [])];
+    d.add(`<g opacity="${last ? 1 : 0}" class="${d.track(cues)}">`);
+    let s = 60; while (d.measure('say', str, s) > W - 2 * M) s -= 2;
+    d.text('say', str, M, 512, s, { fill: PALE });
     d.add('</g>');
-  }
-  return d.render({ title: 'Hire me to continue', desc: 'A continue screen counting down from nine. Hire me to continue. Third-year computer science student in Chennai, looking for ML systems and infrastructure roles. Opens an email.' });
+  });
+  const svg = d.render({ title: 'Madhavan P', desc: spec.desc });
+  return spec.once ? svg.replace(new RegExp(` ${T}s linear infinite`, 'g'), ` ${T}s linear forwards`) : svg;
+}
+
+// Shown until a visitor makes the first throw: H is hit, V takes over, then the reverse.
+export const demo = () => crowd({
+  T: 25, up: Array(9).fill(true),
+  crown: [[0, 3], [3, -1], [7, 5], [14.5, -1], [17.5, 3]],
+  life: [[3, 3, false], [9, 3, true], [14.5, 5, false], [19.5, 5, true]],
+  dark: [[0, false], [3.05, true], [7.1, false], [14.55, true], [17.6, false]],
+  rocks: [[3, 3], [14.5, 5]], hops: [5.4, 16.2, 21.4],
+  caps: [[0, 2.4, 'Hi, we are Madhavan. H wears the crown.'], [2.4, 3.8, 'Uh oh.'], [3.8, 5.3, 'No king! Lights out.'], [5.3, 7, 'Quick, everybody vote.'], [7, 9, 'V is the new king.'], [9, 11.4, 'And H gets back up.'], [11.4, 14, 'My database survives crashes just like this.'], [14, 17.5, 'Again!'], [17.5, 19.8, 'Ha. Still here.'], [19.8, 25, 'Your turn. Pick a letter below.']],
+  desc: 'The nine letters of MADHAVAN P are characters with eyes and legs. H wears a crown. A rock flattens H and the lights go out. The other letters vote, V gets the crown and the lights come back. H gets up again. Then it happens to V. This is how the RaftKV database survives a crash.',
+});
+
+// ------------------------------------------------ the climb, up to the website
+export const CLIMB = [
+  ['200+', 'solved on HackerRank'], ['500+', 'solved on SkillRack'], ['900+', 'solved on LeetCode'], ['2,500+', 'solved on CodeChef'],
+  ['KNIGHT', 'on LeetCode, peak rating 1914'], ['AWARD', 'OneAquaHealth IEEE hackathon'],
+];
+export function climb() {
+  const W = 1200, H = 680, step = 262, K = CLIMB.length, each = 1.75, T = 1.2 + (K + 1) * each + 4.2, d = new Doc(W, H, T), size = 150, baseY = 560;
+  const topOf = (k) => baseY - k * step, bands = [6, 1, 3, 0]; // sky colours on the way up, then space
+  const jump = (k) => 0.9 + (k - 1) * each; // when the jump to platform k starts
+  const cam = (k) => (k ? k * step - (k === K + 1 ? -40 : 40) : 0), side = (k) => (k === 0 ? 552 : k === K + 1 ? 640 : k % 2 ? 400 : 700);
+  const camCues = [[0, 'transform:translateY(0)']]; for (let k = 1; k <= K + 1; k++) camCues.push([jump(k) + 0.1, `transform:translateY(${cam(k)}px)`, 0.7]);
+  camCues.push([T - 0.35, 'transform:translateY(0)', 0.3]);
+  d.add(`<rect width="${W}" height="${H}" fill="${OFF}"/><g transform="translate(0 ${cam(K + 1)})" class="${d.track(camCues, { ease: 'cubic-bezier(.4,0,.3,1)' })}">`);
+  const bh = (K * step + 60) / bands.length;
+  bands.forEach((c, i) => d.add(`<rect y="${n(H - (i + 1) * bh)}" width="${W}" height="${n(bh + 1)}" fill="${LETTERS[c]}"/>`));
+  const space = H - bands.length * bh;
+  let seed = 5, stars = ''; for (let i = 0; i < 70; i++) { seed = (seed * 16807) % 2147483647; const sx = seed % W; seed = (seed * 16807) % 2147483647; const sy = seed % 760; const q = 3 + (seed % 4); stars += `M${sx} ${n(space - 760 + sy)}h${q}v${q}h-${q}z`; }
+  d.add(`<path d="${stars}" fill="${PALE}"/><rect y="${baseY}" width="${W}" height="140" fill="${OFF}"/>`);
+  d.text('say', 'Climbing…', 44, baseY + 74, 50, { fill: PALE });
+  CLIMB.forEach(([big, small], j) => {
+    const k = j + 1, y = topOf(k), left = k % 2 === 1, w = 520, x = left ? 0 : W - w, dark = y < space + 40, c = dark ? LETTERS[[5, 4, 2][j % 3]] : OFF, ink = dark ? OFF : LETTERS[bands[Math.min(3, Math.floor((H - y) / bh))]];
+    d.add(`<g class="${d.track([[0, 'transform:none'], [jump(k) + 0.62, 'transform:translateY(12px)', 0.06], [jump(k) + 0.7, 'transform:none', 0.2]])}"><rect x="${x}" y="${y}" width="${w}" height="150" fill="${c}"/>`);
+    d.text('poster', big, x + 26, y + 86, 92, { fill: ink });
+    d.text('say', small, x + 28, y + 130, 38, { fill: ink, max: w - 34 });
+    d.add('</g>');
+  });
+  // The roof and the door.
+  const ry = topOf(K + 1), dx = 800, enter = jump(K + 1) + 1.1;
+  d.add(`<rect x="0" y="${ry}" width="${W}" height="16" fill="${PALE}"/>`);
+  d.text('poster', 'MY WEBSITE', 44, ry - 206, 150, { fill: PALE, max: 720 });
+  d.text('say', 'madhavan20906.github.io', 48, ry - 142, 50, { fill: PALE });
+  const glow = d.track(LETTERS.map((c, i) => [i * 0.4, `fill:${c}`, i ? 0.08 : 0]), { T: 3.6 });
+  d.add(`<rect x="${dx - 14}" y="${ry - 294}" width="228" height="294" fill="${PALE}"/><rect x="${dx}" y="${ry - 280}" width="200" height="280" fill="${LETTERS[4]}" class="${glow}"/>`);
+  const m = runner(d, size, OFF), mw = runner(d, size, PALE, { eye: OFF });
+  // One runner for the bright sky, one for space, so it never disappears.
+  const pos = [[0, `transform:translate(${side(0)}px,${topOf(0)}px)`]];
+  for (let k = 1; k <= K + 1; k++) { const t = jump(k), b = side(k), mid = 552; pos.push([t, `transform:translate(${mid}px,${topOf(k) - 96}px)`, 0.36], [t + 0.37, `transform:translate(${b}px,${topOf(k)}px)`, 0.26]); }
+  pos.push([enter, `transform:translate(${dx + 58}px,${ry}px)`, 0.9], [T - 0.34, `transform:translate(${side(0)}px,${topOf(0)}px)`, 0.01]);
+  const swap = CLIMB.findIndex((_, j) => topOf(j + 1) < space + 40) + 1 || K + 1, st = jump(swap) + 0.2;
+  const fade = (on) => d.track([[0, `opacity:${on ? 1 : 0}`], [st, `opacity:${on ? 0 : 1}`, 0.1], ...(on ? [] : [[enter + 0.95, 'opacity:0', 0.25]]), [T - 0.3, `opacity:${on ? 1 : 0}`, 0.02]]);
+  d.add(`<g class="${d.track(pos, { ease: 'ease-in-out' })}" transform="translate(${side(K + 1)} ${ry})"><g opacity="0" class="${fade(true)}">${m.svg}</g><g class="${fade(false)}">${mw.svg}</g></g>`);
+  d.add(`<g opacity="1" class="${d.track([[0, 'opacity:0'], [enter + 1.2, 'opacity:1', 0.05], [T - 0.36, 'opacity:0', 0.03]])}">`);
+  d.text('say', 'Come in', dx + 100, ry - 120, 54, { anchor: 'middle' });
+  d.add('</g></g>');
+  return d.render({ title: 'The climb', desc: `The M climbs platforms made of achievements: ${CLIMB.map((q) => q.join(' ')).join(', ')}. At the top, in space, it walks through a glowing door marked My website, madhavan20906.github.io.` });
 }

@@ -2,100 +2,16 @@
 // Black = it was just broken. Every number is from the named project's repo.
 import fs from 'node:fs';
 import path from 'node:path';
-import { Doc, FONTS, ON, OFF, PALE, LETTERS, paint, root, n } from './lib/svg.mjs';
-import { LEVEL, projectRun, slot, skillStack, continueScreen } from './lib/arcade.mjs';
+import { Doc, ON, OFF, paint, root, n } from './lib/svg.mjs';
+import { LEVEL, projectRun, slot, skillStack, climb, demo } from './lib/arcade.mjs';
 
 const W = 1200;
 const files = {};
 const stage = (d, L) => d.add(`<rect width="${d.w}" height="${d.h}" fill="${ON}" class="${L.ground}"/>`);
 
-// ---------------------------------------------------------------- hero
-{
-  const T = 26, d = new Doc(W, 446, T), M = 48;
-  const outs = [[3.5, 9], [16, 18.9]], cH = LETTERS[3], cV = LETTERS[5];
-  const seq = (prop, lit) => d.track([[0, `${prop}:${lit ? OFF : cH}`], [3.5, `${prop}:${lit ? PALE : OFF}`, 0.04], [9, `${prop}:${lit ? OFF : cV}`, 0.12], [16, `${prop}:${lit ? PALE : OFF}`, 0.04], [18.9, `${prop}:${lit ? OFF : cH}`, 0.12]]);
-  const L = { ground: seq('fill', false), ink: seq('fill', true), line: seq('stroke', true) };
-  const lit = (t) => (t >= 9 && t < 18.9 ? cV : cH);
-  d.add(`<rect width="${W}" height="446" fill="${cH}" class="${L.ground}"/>`);
-  const f = FONTS.poster, word = [...'MADHAVANP'], sp = 0.13, gap = 0.018;
-  const adv = word.map((ch) => f.getAdvanceWidth(ch, 1));
-  const size = (W - 2 * M) / (adv.reduce((a, b) => a + b, 0) + gap * 8 + sp), capH = (f.charToGlyph('H').getMetrics().yMax / f.unitsPerEm) * size;
-  const top = 52, base = top + capH;
-  let x = M;
-  const nodes = word.map((ch, i) => {
-    if (i === 8) x += sp * size;
-    const o = { ch, x, w: adv[i] * size, d: f.getPath(ch, x, base, size).toPathData(1) };
-    x += o.w + gap * size;
-    return o;
-  });
-  // Round 1 kills H and elects V; round 2 kills V and elects H, so the loop closes.
-  const votes = [{ 5: 7, 4: 7.5, 6: 7.8, 7: 8.1, 2: 8.4 }, { 3: 17.3, 4: 17.6, 2: 17.8, 1: 18.0, 6: 18.2 }];
-  const dead = { 3: [3.5, 10.2, 12.6], 5: [16, 19.6, 21.2] };
-  const leads = { 3: [[0, 3.5], [18.9, T]], 5: [[9, 16]] };
-  // Heartbeat wire: pulses leave the leader and stop the moment it dies.
-  const wy = base + 40;
-  d.add(`<path d="M${M} ${wy}H${W - M}" stroke-width="3" stroke="${OFF}" class="${L.line}"/>`);
-  const beat = (from, starts) => [M, W - M].forEach((to) => {
-    const cx = nodes[from].x + nodes[from].w / 2, cues = [[0, 'transform:translateX(0);opacity:0']];
-    starts.forEach((s) => cues.push([s, 'transform:translateX(0);opacity:1', 0.01], [s + 0.02, `transform:translateX(${n(to - cx)}px);opacity:1`, 0.75], [s + 0.79, `transform:translateX(${n(to - cx)}px);opacity:0`, 0.01], [s + 0.82, 'transform:translateX(0);opacity:0', 0.01]));
-    d.add(`<rect x="${n(cx - 13)}" y="${wy - 9}" width="26" height="18" fill="${OFF}" opacity="0" class="${d.track(cues, { ease: 'linear' })}"/>`);
-  });
-  beat(3, [0.2, 1.3, 2.4, 19.2, 20.3, 21.4, 22.5, 23.6, 24.7]);
-  beat(5, [9.3, 10.4, 11.5, 12.6, 13.7, 14.8]);
-  nodes.forEach((o, i) => {
-    const cues = [[0, OFF, OFF]];  // t, fill, stroke
-    outs.forEach(([a, b], r) => {
-      cues.push([a, OFF, LETTERS[i]]);
-      if (votes[r][i]) cues.push([votes[r][i], r ? cH : cV, r ? cH : cV]);
-      cues.push([b, OFF, OFF]);
-    });
-    const dd = dead[i], lead = leads[i];
-    const blk = [[0, 'opacity:0']];
-    if (lead) {
-      const isOn = lead[0][0] === 0;
-      if (isOn) blk[0][1] = 'opacity:1';
-      lead.forEach(([a, b]) => { if (a) blk.push([a, 'opacity:1', 0.05]); if (b < T) blk.push([b, 'opacity:0', 0.05]); });
-      d.add(`<rect x="${n(o.x - 5)}" y="${top - 20}" width="${n(o.w + 10)}" height="${n(capH + 40)}" fill="${OFF}" opacity="${isOn ? 1 : 0}" class="${d.track(blk)}"/>`);
-      // A leader is drawn in the lit colour on its black block.
-      lead.forEach(([a, b]) => { if (!a) cues[0] = [0, cH, cH]; else cues.push([a + 0.001, lit(a), lit(a)]); if (b < T) cues.push([b + 0.001, LETTERS[i], LETTERS[i]]); });
-      cues.push([dd[0] + 0.7, 'transparent', 'transparent']);   // gone
-      cues.push([dd[1], lit(dd[1]), OFF]);                              // back, empty
-      cues.push([dd[2], OFF, OFF]);                             // caught up
-    }
-    cues.sort((a, b) => a[0] - b[0]);
-    // While a node is gone nothing else may repaint it.
-    // Two cues at one moment: the later (leader) one wins.
-    const keep = cues.filter(([t], q) => (!dd || t <= dd[0] + 0.71 || t >= dd[1]) && !(q && cues[q + 1] && cues[q + 1][0] - t < 0.01));
-    const c = d.track(keep.map(([t, fl, st]) => [t, `fill:${fl};stroke:${st}`, 0.06]));
-    const baseFill = i === 3 ? cH : OFF;
-    let open = '', close = '';
-    if (dd) {
-      const fall = d.track([[0, 'transform:none'], [dd[0] + 0.12, `transform:translate(${i === 3 ? -26 : 34}px,620px) rotate(${i === 3 ? -24 : 28}deg)`, 0.55], [dd[1] - 0.3, 'transform:translate(0,620px)', 0.01], [dd[1], 'transform:none', 0.45]], { ease: 'cubic-bezier(.6,0,.9,.5)' });
-      open = `<g class="${fall}" style="transform-origin:${n(o.x + o.w / 2)}px ${n(base)}px">`; close = '</g>';
-    }
-    d.add(`${open}<path d="${o.d}" fill="${baseFill}" stroke="${baseFill}" stroke-width="3" stroke-linejoin="round" class="${c}"/>${close}`);
-    if (dd) {  // log replay: the empty letter fills from the bottom
-      d.defs.push(`<clipPath id="c${i}"><path d="${o.d}"/></clipPath>`);
-      const up = d.track([[0, `transform:translateY(${n(capH + 4)}px);opacity:0`], [dd[1] + 0.45, `transform:translateY(${n(capH + 4)}px);opacity:1`, 0.01], [dd[1] + 0.5, 'transform:none;opacity:1', dd[2] - dd[1] - 0.5], [dd[2] + 0.2, `transform:none;opacity:0`, 0.05]], { ease: 'steps(9,end)' });
-      d.add(`<g clip-path="url(#c${i})"><rect x="${n(o.x - 4)}" y="${n(top - 2)}" width="${n(o.w + 8)}" height="${n(capH + 4)}" fill="${OFF}" opacity="0" class="${up}"/></g>`);
-    }
-  });
-  d.captions([
-    [0, 3.5, 'My name is running on nine nodes. H is the leader.'],
-    [3.5, 5, 'kill -9 H'],
-    [5, 7, 'No leader. Nothing can be written.'],
-    [7, 9, 'V stands for election. It needs five votes of nine.'],
-    [9, 10.2, 'V leads.'],
-    [10.2, 12.9, 'H comes back and replays what it missed.'],
-    [12.9, 16, 'Nothing was lost.'],
-    [16, 18.9, 'Again.'],
-    [18.9, 21.6, 'Still here.'],
-    [21.6, T, 'I build systems, then I try to kill them.'],
-  ], M, 398, 56, L.ink);
-  files['hero.svg'] = d.render({ title: 'Madhavan P', desc: 'The letters of the name MADHAVAN P act as a nine-node cluster. The leader, H, is killed and the panel goes black. V collects five votes and becomes leader, the lights return, and H comes back and replays what it missed. Then V is killed and the same thing happens again. Closing line: I build systems, then I try to kill them.' });
-}
+files['hero.svg'] = demo();
 
-const H = 440, M = 48;
+const M = 48, H = 440;
 const name = (d, s, ink) => d.text('poster', s, M, 138, 130, { cls: ink });
 const CAP = 396;
 
@@ -230,7 +146,7 @@ const CAP = 396;
 files['run.svg'] = projectRun();
 LEVEL.forEach((p) => { files[`slot-${p.slug}.svg`] = slot(p); });
 files['skills.svg'] = skillStack();
-files['continue.svg'] = continueScreen();
+files['climb.svg'] = climb();
 
 const out = path.join(root, 'assets/show');
 if (process.argv.includes('--check')) {
