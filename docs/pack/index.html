@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pack it</title><meta name="description" content="Drag one slider and watch how much memory an LLM server wastes."><link rel="stylesheet" href="../toy.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%235FE3A1'/><rect x='4' width='4' height='8'/></svg>">
+<style>:root{--on:#5FE3A1}
+canvas{width:100%;display:block;touch-action:pan-y;border:4px solid var(--ink)}
+input[type=range]{appearance:none;width:100%;height:56px;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:10px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:44px;height:56px;margin-top:-23px;background:var(--on);border:7px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:32px;height:42px;background:var(--on);border:7px solid var(--ink);border-radius:0}
+.k{font-size:18px}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;align-items:end"><h1>Pack it</h1><div class="cols"><div><div class="big" id="f">32</div><div class="k">chats fit</div></div><div><div class="big" id="w">62%</div><div class="k">of memory wasted</div></div></div></div>
+<p class="lead" id="t" aria-live="polite">This box is an AI server’s memory. Each chat reserves space, and the empty space is waste. Drag to cut it into smaller blocks.</p>
+<div><label for="s" id="sl">Block size: 2,048 tokens</label><input type="range" id="s" min="0" max="8" value="0" step="1"></div>
+<canvas id="c" role="img" aria-label="Memory filled by chats"></canvas>
+</main>
+<footer><a href="../">All five games</a><a href="https://github.com/Madhavan20906/tinyserve">tinyserve on GitHub</a><a href="../fake/">Next: Real or fake</a></footer>
+<script>
+const $=i=>document.getElementById(i),g=$('c').getContext('2d'),SIZES=[2048,1024,512,256,128,64,32,16,8],SLOTS=32*2048,CELL=8;let T,cur=null,anim=0;
+const calc=bs=>{let used=0,res=0;for(const t of T){used+=t;res+=Math.ceil(t/bs)*bs}return 100*(res-used)/res};
+function layout(bs){const a=new Float32Array(SLOTS/CELL).fill(-1);let at=0,n=0;for(const t of T){const r=Math.ceil(t/bs)*bs;if(at+r>SLOTS)break;for(let i=0;i<r/CELL;i++)a[at/CELL+i]=(i*CELL<t)?(n%2?1:.72):0;at+=r;n++}return[a,n]}
+function paint(a){const W=$('c').clientWidth,cols=W<600?128:256,rows=SLOTS/CELL/cols,s=W/cols,d=Math.min(devicePixelRatio||1,2);$('c').height=rows*s*d;$('c').width=W*d;$('c').style.height=rows*s+'px';g.scale(d,d);g.fillStyle='#5FE3A1';g.fillRect(0,0,W,rows*s);
+ for(let i=0;i<a.length;i++){const x=(i%cols)*s,y=(i/cols|0)*s,v=a[i];if(v>0){g.fillStyle=v===1?'#000':'#0b4a2f';g.fillRect(x,y,s+.3,s+.3)}else if(v===0&&i%2===(i/cols|0)%2){g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x,y,s*.5,s*.5)}}}
+function set(){const bs=SIZES[$('s').value],[a,n]=layout(bs),w=calc(bs);cancelAnimationFrame(anim);const from=cur,t0=performance.now();cur=a;
+ $('f').textContent=n;$('w').textContent=(w<10?w.toFixed(w<1?2:1):Math.round(w))+'%';$('sl').textContent=`Block size: ${bs.toLocaleString('en')} tokens`;
+ $('t').textContent=bs===2048?'One big slab per chat, the simple way. Most of the box is reserved for words that never come.':bs>=256?'Better. Each chat now only reserves the blocks it has started to fill.':bs>=32?'Now the waste is just the ragged end of each chat.':bs===16?'This is what tinyserve uses. 0.94% wasted, measured over 1,000 requests.':'Tighter still, but twice as many blocks to look up on every word. 16 is the better deal.';
+ const step=now=>{const k=Math.min(1,(now-t0)/350),e=Math.floor(k*a.length);paint(from&&k<1?a.map((v,i)=>i<e?v:from[i]):a);if(k<1)anim=requestAnimationFrame(step)};from?anim=requestAnimationFrame(step):paint(a)}
+fetch('trace.json').then(r=>r.json()).then(t=>{T=t;set();$('s').oninput=set});addEventListener('resize',()=>cur&&paint(cur));
+</script><!-- trace.json is the 1,000-request trace of tinyserve bench/kv_waste.py, seed 0 --></body></html>

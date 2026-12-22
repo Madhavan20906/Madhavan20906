@@ -10,7 +10,10 @@ import opentype from 'opentype.js';
 const require = createRequire(import.meta.url);
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const tokens = JSON.parse(fs.readFileSync(path.join(root, 'scripts/tokens.json'), 'utf8'));
-export const { on: ON, off: OFF } = tokens;
+export const { off: OFF, pale: PALE, letters: LETTERS } = tokens;
+// The lit colour of whatever is being drawn. Set it with paint() before each drawing.
+export let ON = tokens.projects.blackout;
+export const paint = (c) => { ON = tokens.projects[c] || c; };
 const load = (k) => opentype.parse(new Uint8Array(fs.readFileSync(require.resolve(tokens.type[k]))).buffer);
 export const FONTS = { poster: load('poster'), say: load('say') };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

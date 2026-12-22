@@ -4,7 +4,7 @@
 // are shown. On any API problem it exits non-zero and leaves the old files.
 import fs from 'node:fs';
 import path from 'node:path';
-import { Doc, ON, OFF, root, drawable } from './lib/svg.mjs';
+import { Doc, ON, OFF, paint, tokens, root, drawable } from './lib/svg.mjs';
 
 const fmtDate = (iso) => iso.slice(0, 10);
 
@@ -21,7 +21,8 @@ async function pull() {
   const query = `query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){
     contributionsCollection{contributionCalendar{weeks{firstDay contributionDays{contributionCount}}}}
     week:contributionsCollection(from:$from,to:$to){commitContributionsByRepository(maxRepositories:25){repository{name isPrivate primaryLanguage{name}}contributions{totalCount}}}
-    repositories(first:60,privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name description pushedAt createdAt primaryLanguage{name}}}}}`;
+    repositories(first:60,privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name description pushedAt createdAt primaryLanguage{name}}}}
+  search(type:ISSUE,first:20,query:"type:pr is:public author:Madhavan20906 -user:Madhavan20906 sort:created-desc"){nodes{... on PullRequest{number title state isDraft url repository{name nameWithOwner}}}}}`;
   const res = await fetch('https://api.github.com/graphql', {
     method: 'POST',
     headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': 'living-lab' },
@@ -45,6 +46,7 @@ async function pull() {
     week: { commits: touched.reduce((a, c) => a + c.contributions.totalCount, 0), repos: touched.length, langs: Object.entries(byLang).sort((a, b) => b[1] - a[1]) },
     shipped: [...repos].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3).map((r) => ({ name: r.name, created: fmtDate(r.createdAt) })),
     weeks,
+    prs: (json.data.search?.nodes || []).filter((p) => p.number && p.state !== 'CLOSED').sort((a, b) => (b.state === 'MERGED') - (a.state === 'MERGED')).slice(0, 4).map((p) => ({ repo: clean(p.repository.name), full: p.repository.nameWithOwner, number: p.number, title: clean(p.title), state: p.state, url: p.url })),
   };
 }
 const data = REDRAW ? JSON.parse(fs.readFileSync(path.join(out, 'data.json'), 'utf8')).data : await pull();
@@ -58,6 +60,7 @@ const stamp = REDRAW ? prev.stamp : `${now.toISOString().slice(0, 13)}:00 UTC`.r
 
 // ---- the pulse: 26 weeks of public work, one bar per week
 function pulse() {
+  paint('pulse');
   const W = 1200, M = 48, d = new Doc(W, 440, 8), wk = weeks.slice(-26);
   d.add(`<rect width="${W}" height="440" fill="${ON}"/>`);
   const head = `${data.week.commits} commit${data.week.commits === 1 ? '' : 's'}`;
@@ -76,14 +79,33 @@ function pulse() {
   return d.render({ title: 'The last 26 weeks', desc: `${head} this week, across ${data.week.repos} public repos. Last push: ${data.now.name}. Bars show public contributions per week for 26 weeks. Updated ${stamp}.` });
 }
 
+// One tile per pull request to somebody else's project. Merged ones change colour.
+function prTile(p) {
+  paint(p.state === 'MERGED' ? tokens.projects.tinyserve : 'vllm');
+  const d = new Doc(600, 300, 4), M = 34;
+  d.add(`<rect width="600" height="300" fill="${ON}"/>`);
+  let size = 150; const name = p.repo.toUpperCase(); while (d.measure('poster', name, size) > 532) size -= 4;
+  d.text('poster', name, M, 146, size);
+  d.text('say', fit(d, p.title.replace(/^(\[[^\]]*\]\s*)+/, ''), 34, 532), M, 200, 34);
+  const merged = p.state === 'MERGED', x = M + 11;
+  d.add(merged ? `<path d="M${x - 11} 250l9 10 17-20" fill="none" stroke="${OFF}" stroke-width="7"/>` : `<rect x="${x - 11}" y="239" width="22" height="22" fill="${OFF}" class="${d.track([[0, 'opacity:1'], [1.6, 'opacity:.2', 0.4], [3.2, 'opacity:1', 0.4]])}"/>`);
+  d.text('say', `#${p.number} ${merged ? 'merged' : 'waiting for review'}`, M + 38, 262, 36);
+  return d.render({ title: `${p.full} #${p.number}`, desc: `Pull request to ${p.full}: ${p.title}. ${merged ? 'Merged' : 'Open, waiting for review'}.` });
+}
+const fit = (d, t, size, max) => { if (d.measure('say', t, size) <= max) return t; while (d.measure('say', `${t}…`, size) > max) t = t.slice(0, -1); return `${t.trim()}…`; };
+
 fs.mkdirSync(out, { recursive: true });
+const prs = data.prs || [];
+prs.forEach((p, i) => fs.writeFileSync(path.join(out, `pr-${i + 1}.svg`), prTile(p)));
 fs.writeFileSync(path.join(out, 'pulse.svg'), pulse());
 fs.writeFileSync(dataFile, `${JSON.stringify({ stamp, data }, null, 1)}\n`);
 
 // Cache-bust: GitHub caches images by URL, so bump ?v= inside the LIVE markers.
 const readme = path.join(root, 'README.md');
 const v = now.toISOString().replace(/\D/g, '').slice(0, 12);
-const md = fs.readFileSync(readme, 'utf8');
+const attr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const wall = prs.map((p, i) => `<a href="${attr(p.url)}"><img src="assets/live/pr-${i + 1}.svg?v=${v}" width="49%" align="top" alt="Pull request to ${attr(p.full)}: ${attr(p.title)}"></a>`).join('\n');
+const md = fs.readFileSync(readme, 'utf8').replace(/(<!-- PRS:START -->)[\s\S]*?(<!-- PRS:END -->)/, (_, a, b) => `${a}\n<p align="center">\n${wall}\n</p>\n${b}`);
 const next = md.replace(/(<!-- LIVE:START[^>]*-->)([\s\S]*?)(<!-- LIVE:END -->)/, (_, a, body, b) => a + body.replace(/(assets\/live\/[\w-]+\.svg)(\?v=\d+)?/g, `$1?v=${v}`) + b);
 if (next === md && !md.includes('LIVE:START')) { console.error('README is missing LIVE markers'); process.exit(1); }
 fs.writeFileSync(readme, next);

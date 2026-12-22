@@ -3,16 +3,15 @@
 // The state is written only by the referee; names in it match [A-Za-z0-9-].
 import fs from 'node:fs';
 import path from 'node:path';
-import { Doc, FONTS, ON, OFF, root, n } from './lib/svg.mjs';
+import { Doc, FONTS, OFF, PALE, LETTERS, root, n } from './lib/svg.mjs';
 
 const REPO = 'https://github.com/Madhavan20906/Madhavan20906';
-const PLAY = 'https://madhavan20906.github.io/Madhavan20906/';
+const PLAY = 'https://madhavan20906.github.io/Madhavan20906/blackout/';
 const s = JSON.parse(fs.readFileSync(path.join(root, 'game/state.json'), 'utf8'));
 s.log ??= []; s.scores ??= [];
 const out = path.join(root, 'assets/live');
 const L = [...'MADHAVANP'], W = 1200, M = 48, last = s.last;
 const short = (w) => (w.length > 16 ? `${w.slice(0, 15)}…` : w);
-const plural = (k, w) => `${k.toLocaleString('en')} ${w}${k === 1 ? '' : 's'}`;
 
 function screen() {
   // Until somebody has played, the screen runs the demo.
@@ -25,10 +24,13 @@ function screen() {
   const g = [[0, g0]];
   if (g1 !== g0) g.push([g1 ? hit : lit, g1]);
   else if (led) g.push([hit, true], [lit, false]);
-  const gr = (k) => (k ? OFF : ON), ik = (k) => (k ? ON : OFF);
-  const ground = d.track(g.map(([t, k]) => [t, `fill:${gr(k)}`])), ink = d.track(g.map(([t, k]) => [t, `fill:${ik(k)}`])), line = d.track(g.map(([t, k]) => [t, `stroke:${ik(k)}`]));
+  // The leader's colour fills the panel. In the dark every letter glows in its own.
+  const before = LETTERS[(last.leaderBefore || last.leaderAfter || 4) - 1], after = LETTERS[(last.leaderAfter || last.leaderBefore || 4) - 1];
+  if (!led && g0 === g1 && before !== after) g.push([lit, g1]); // a quiet change of leader
+  const litAt = (t) => (t < (led || g0 !== g1 || before !== after ? lit : hit) ? before : after);
+  const ik = (k) => (k ? PALE : OFF), ground = d.track(g.map(([t, k]) => [t, `fill:${k ? OFF : litAt(t)}`])), ink = d.track(g.map(([t, k]) => [t, `fill:${ik(k)}`])), line = d.track(g.map(([t, k]) => [t, `stroke:${ik(k)}`]));
   const darkAt = (t) => g.filter(([x]) => x <= t).at(-1)[1];
-  d.add(`<rect width="${W}" height="446" fill="${gr(g1)}" class="${ground}"/>`);
+  d.add(`<rect width="${W}" height="446" fill="${g1 ? OFF : after}" class="${ground}"/>`);
   const f = FONTS.poster, sp = 0.13, gap = 0.018, adv = L.map((ch) => f.getAdvanceWidth(ch, 1));
   const size = (W - 2 * M) / (adv.reduce((a, b) => a + b, 0) + gap * 8 + sp), capH = (f.charToGlyph('H').getMetrics().yMax / f.unitsPerEm) * size, top = 52, base = top + capH;
   d.add(`<path d="M${M} ${n(base + 40)}H${W - M}" stroke-width="3" stroke="${ik(g1)}" class="${line}"/>`);
@@ -40,7 +42,7 @@ function screen() {
     const at = (t) => (me && t >= (kill ? hit : hit + 0.5) ? alive1 : alive0);
     const leads = (t) => i + 1 === (t < hit ? last.leaderBefore : led || g0 !== g1 ? (t >= lit ? last.leaderAfter : 0) : last.leaderAfter);
     const times = [...new Set([0, hit, ...(kill ? [] : [hit + 0.5]), ...g.map(([t]) => t), lit])].sort((a, b) => a - b);
-    const look = (t) => { const k = ik(darkAt(t)); return leads(t) && at(t) ? [gr(darkAt(t)), gr(darkAt(t))] : at(t) ? [k, k] : ['transparent', k]; };
+    const look = (t) => { const dk = darkAt(t), k = dk ? LETTERS[i] : OFF; return leads(t) && at(t) ? [litAt(t), litAt(t)] : at(t) ? [k, k] : ['transparent', k]; };
     const end = look(T);
     const blk = times.map((t) => [t, `fill:${ik(darkAt(t))};opacity:${leads(t) && at(t) ? 1 : 0}`]);
     d.add(`<rect x="${n(x - 5)}" y="${top - 20}" width="${n(w + 10)}" height="${n(capH + 40)}" fill="${ik(g1)}" opacity="${leads(T) && at(T) ? 1 : 0}" class="${d.track(blk)}"/>`);
@@ -52,7 +54,7 @@ function screen() {
     if (votes) d.add('</g>');
     if (me && kill) { // the body falls out of frame, the outline stays
       const fall = d.track([[0, 'transform:none;opacity:0'], [hit, 'transform:none;opacity:1', 0.01], [hit + 0.02, 'transform:translate(-30px,620px) rotate(-26deg);opacity:1', 0.6], [hit + 0.7, 'transform:translate(-30px,620px);opacity:0', 0.01]], { ease: 'cubic-bezier(.6,0,.9,.5)' });
-      d.add(`<g class="${fall}" opacity="0" style="transform-origin:${n(x + w / 2)}px ${n(base)}px"><path d="${p}" fill="${ik(darkAt(hit))}" class="${ink}"/></g>`);
+      d.add(`<g class="${fall}" opacity="0" style="transform-origin:${n(x + w / 2)}px ${n(base)}px"><path d="${p}" fill="${g1 || led ? LETTERS[i] : OFF}"/></g>`);
     }
     x += w + gap * size;
   });
@@ -72,7 +74,7 @@ function screen() {
 }
 
 function keyCap(i) {
-  const d = new Doc(120, 156, 1.6), up = s.up[i], lead = s.leader === i + 1;
+  const ON = LETTERS[i], d = new Doc(120, 156, 1.6), up = s.up[i], lead = s.leader === i + 1;
   const press = s.dark ? !up : true;
   // Lit keys are up. Black keys lead. Dashed keys are dead. In the dark, only the dead ones can be pressed.
   const [bg, fg] = s.dark ? (up ? [OFF, ON] : [ON, OFF]) : up ? (lead ? [OFF, ON] : [ON, OFF]) : [OFF, ON];
@@ -92,37 +94,43 @@ const v = `${s.moves}-${s.term}`;
 const keys = L.map((ch, i) => {
   const [svg, press] = keyCap(i), did = s.up[i] ? 'kill' : 'revive';
   fs.writeFileSync(path.join(out, 'keys', `${i + 1}.svg`), svg);
-  const url = press ? `${REPO}/issues/new?title=${encodeURIComponent(`${did} ${ch} (node ${i + 1})`).replace(/[()]/g, (q) => (q === '(' ? '%28' : '%29'))}&body=${encodeURIComponent(`Press Create to ${did} ${ch}${i + 1}. The referee answers here in about a minute.`)}` : '#blackout';
+  const url = press ? `${REPO}/issues/new?title=${encodeURIComponent(`${did} ${ch} (node ${i + 1})`).replace(/[()]/g, (q) => (q === '(' ? '%28' : '%29'))}&body=${encodeURIComponent(`Press Create to ${did} ${ch}${i + 1}. The referee answers here in about a minute.`)}` : '#readme';
   return `<a href="${url.replace(/&/g, '&amp;')}"><img src="assets/live/keys/${i + 1}.svg?v=${v}" width="10.9%" align="top" alt="${press ? `${did} ${ch}, node ${i + 1}` : `${ch}, node ${i + 1}, waiting for a majority`}"></a>`;
 }).join('');
 
+// Tally as big numbers instead of a sentence.
+function tallyStrip() {
+  const d = new Doc(1200, 190, 1), cells = [[s.kills, 'letters killed'], [s.blackouts, 'blackouts'], [s.kept.length, 'writes promised'], [s.lost, 'writes lost'], [s.fastestMs ? `${s.fastestMs}ms` : '?', 'fastest recovery']];
+  const w = 240;
+  cells.forEach(([v, l], i) => {
+    d.add(`<rect x="${i * w}" width="${w + 1}" height="190" fill="${LETTERS[[3, 5, 4, 1, 0][i]]}"/>`);
+    let size = 112; while (d.measure('poster', String(v), size) > w - 36) size -= 4;
+    d.text('poster', String(v), i * w + 20, 112, size);
+    d.text('say', l, i * w + 21, 160, 31, { max: w - 30 });
+  });
+  return d.render({ title: 'The tally', desc: cells.map(([v, l]) => `${l}: ${v}`).join(', ') });
+}
+fs.writeFileSync(path.join(out, 'tally.svg'), tallyStrip());
+
 const up = s.up.filter(Boolean).length;
 const rules = s.dark
-  ? `**Somebody killed my profile.** Only ${up} of its 9 nodes are running, and Raft refuses to work without a majority. Click a blinking letter, press **Create**, and you can be the one who brings it back.`
-  : `**Click a letter to kill it.** Each one is a real process in a nine-node [RaftKV](https://github.com/Madhavan20906/RaftKV) cluster whose disks live in this repo. Press **Create** on the issue that opens, and a GitHub Action runs \`kill -9\` on that node, then redraws this page in about a minute. Kill five and my whole name goes dark until somebody revives it.`;
-const tally = s.moves
-  ? `${plural(s.kills, 'kill')} so far, ${plural(s.blackouts, 'blackout')}, ${plural(s.kept.length, 'write')} acknowledged, **${s.lost} lost**.${s.fastestMs ? ` Fastest recovery from a dead leader: **${s.fastestMs} ms**.` : ''}`
-  : 'Nobody has pressed one yet. You could be the first name in the log.';
+  ? `**Somebody killed my name.** Press a blinking letter to bring it back.`
+  : `**Press a letter.** It is a real database process, and you will really kill it. Kill five and I go dark.`;
 const did = (e) => (e.did === 'kill' ? (e.darkAfter ? 'killed the lights with' : e.leaderBefore === e.node ? 'killed the leader,' : 'killed') : e.darkBefore && !e.darkAfter ? 'turned the lights on with' : 'revived');
 const log = s.log.slice(0, 5).map((e) => `| ${e.who === 'nobody' ? 'nobody (after an hour)' : `[${e.who}](https://github.com/${e.who})`} | ${did(e)} ${L[e.node - 1]}${e.node} | ${e.darkAfter ? 'refused' : `${e.ms} ms`} |`).join('\n');
 const board = s.scores.slice(0, 5).map((e, i) => `| ${i + 1} | [${e.who}](https://github.com/${e.who}) | ${(e.darkMs / 1000).toFixed(1)} s | ${e.kills} |`).join('\n');
+const html = (t) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const md = `
 <p align="center"><img src="assets/live/screen.svg?v=${v}" width="100%" alt="Madhavan P, written in nine letters that are nine live database nodes. ${s.dark ? 'The cluster is dark.' : `${up} of 9 are running.`} ${last ? `Last move: ${last.who} ${last.did === 'kill' ? 'killed' : 'revived'} ${L[last.node - 1]}${last.node}.` : 'I build systems, then I try to kill them.'}"></p>
 
 <p align="center">${keys}</p>
 
-${rules}
+<p align="center">${html(rules)}</p>
 
-${tally}
-${log ? `\n<details>\n<summary>Recent moves</summary>\n<br>\n\n| Who | What they did | Next write accepted after |\n|---|---|---|\n${log}\n</details>\n` : ''}
-## Blackout
-
-<a href="${PLAY}"><img src="assets/show/blackout.svg" width="100%" alt="Play Blackout: 60 seconds, 5 nodes, break my database."></a>
-
-**[Play it now](${PLAY})**, no sign-in needed. It runs RaftKV's actual Raft code in your browser: kill nodes, slice cables, and keep the cluster dark for as long as you can. Scores can't be faked, because the referee replays every move before posting one.
-
-${board ? `| | Player | Kept it dark for | Kills |\n|---|---|---|---|\n${board}` : 'The scoreboard is empty.'}
-${s.brokenBy?.length ? `\n**Made it lose data with fsync on:** ${s.brokenBy.join(', ')}. I owe them a bug fix.\n` : ''}`;
+${s.moves ? `<p align="center"><img src="assets/live/tally.svg?v=${v}" width="100%" alt="Letters killed: ${s.kills}. Blackouts: ${s.blackouts}. Writes promised: ${s.kept.length}. Writes lost: ${s.lost}."></p>` : ''}
+${log ? `\n<details>\n<summary>Who did it</summary>\n<br>\n\n| Who | What they did | Next write accepted after |\n|---|---|---|\n${log}\n</details>\n` : ''}
+<p align="center"><a href="${PLAY}"><img src="assets/show/blackout.svg" width="100%" alt="Play Blackout: 60 seconds, 5 nodes, break my database."></a></p>
+${board ? `\n| | Kept my database dark | For | Kills |\n|---|---|---|---|\n${board}\n` : ''}${s.brokenBy?.length ? `\n**Made it lose data with fsync on:** ${s.brokenBy.join(', ')}. I owe them a bug fix.\n` : ''}`;
 const file = path.join(root, 'README.md'), old = fs.readFileSync(file, 'utf8');
 const next = old.replace(/(<!-- GAME:START[^>]*-->)[\s\S]*?(<!-- GAME:END -->)/, (_, a, b) => `${a}\n${md}\n${b}`);
 if (!old.includes('GAME:START') || !old.includes('GAME:END')) { console.error('README is missing GAME markers'); process.exit(1); }

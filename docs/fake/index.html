@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Real or fake</title><meta name="description" content="Eight citations. Some were invented. Can you tell?"><link rel="stylesheet" href="../toy.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%236CC9FF'/><rect x='4' width='4' height='8'/></svg>">
+<style>:root{--on:#6CC9FF}
+#c{border:5px solid var(--ink);padding:clamp(20px,4vw,44px);font-size:clamp(23px,3.4vw,40px);line-height:1.25;min-height:6.6em;display:grid;align-content:center;position:relative;transition:transform .25s,opacity .25s;touch-action:pan-y;overflow:hidden}
+#st{position:absolute;right:18px;bottom:8px;font:900 clamp(54px,11vw,120px)/.9 Poster,Impact;transform:rotate(-7deg);background:var(--ink);color:var(--ground);padding:6px 18px}
+#p{display:flex;gap:6px}#p b{width:34px;height:14px;border:3px solid var(--ink)}#p b.y{background:var(--ink)}#p b.n{background:var(--pale)}
+textarea{width:100%;min-height:92px;font:inherit;padding:12px;background:none;border:4px solid var(--ink);color:inherit;border-radius:0}textarea::placeholder{color:inherit;opacity:.65}
+@media(prefers-reduced-motion:reduce){#c{transition:none}}
+</style></head><body><main>
+<h1>Real or fake</h1>
+<div id="c"><span id="q">Loading…</span><span id="st" hidden></span></div>
+<div class="row"><button class="huge" id="r">Real</button><button class="huge" id="k">Fake</button><button class="huge" id="x" hidden>Next</button><span id="p" aria-hidden="true"></span></div>
+<p class="lead" id="t" aria-live="polite">AI chatbots invent papers that sound right. Some of these don’t exist. Trust your gut.</p>
+<div><textarea id="o" aria-label="Your own citation" placeholder="Or paste a citation your chatbot gave you"></textarea><div class="row" style="margin-top:10px"><button class="q" id="ck">Look it up</button><a class="b q" href="https://verity-bay-two.vercel.app">Check a whole essay in Verity</a></div></div>
+</main>
+<footer><a href="../">All five games</a><a href="https://github.com/Madhavan20906/Verity">Verity on GitHub</a><a href="../smuggle/">Next: Smuggle it</a></footer>
+<script>
+const $=i=>document.getElementById(i);let deck=[],i=0,score=[],lock=false;const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let all;fetch('cites.json').then(r=>r.json()).then(c=>{all=c;deal()});
+function deal(){deck=mix([...mix(all.filter(c=>c.real)).slice(0,4),...all.filter(c=>!c.real)]);i=0;score=[];show()}
+function show(){lock=false;$('st').hidden=true;$('q').textContent=deck[i].t;$('r').hidden=$('k').hidden=false;$('x').hidden=true;pips()}
+const pips=()=>$('p').innerHTML=deck.map((_,j)=>`<b class="${score[j]===undefined?'':score[j]?'y':'n'}"></b>`).join('');
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2);
+// Asks Crossref for the closest paper and measures how much of its title appears in the text.
+async function crossref(t){const r=await fetch('https://api.crossref.org/works?rows=3&select=title,DOI,issued&query.bibliographic='+encodeURIComponent(t.slice(0,400)),{signal:AbortSignal.timeout(9000)});if(!r.ok)throw 0;const have=new Set(norm(t));let best=null;
+ for(const w of(await r.json()).message.items){const T=(w.title||[''])[0],n=norm(T);if(n.length<2)continue;const s=n.filter(x=>have.has(x)).length/n.length;if(!best||s>best.s)best={s,T,doi:w.DOI}}return best}
+const link=(d,t)=>{const a=document.createElement('a');a.href='https://doi.org/'+d;a.target='_blank';a.rel='noopener';a.textContent=t;return a};
+function guess(real){if(lock||!deck.length)return;lock=true;const c=deck[i],ok=real===c.real;score[i]=ok;$('st').textContent=c.real?'Real':'Fake';$('st').hidden=false;pips();$('r').hidden=$('k').hidden=true;$('x').hidden=false;$('x').textContent=i===deck.length-1?'Score':'Next';$('x').focus();
+ const t=$('t');t.textContent=(ok?'Right. ':'It got you. ')+(c.real?'It exists: ':'Nobody wrote this. It was made up to test Verity.');if(c.real&&c.doi)t.append(link(c.doi,'read it'),'.')
+ if(!c.real)crossref(c.t).then(b=>{if(lock&&deck[i]===c&&b)t.append(` The closest thing Crossref has right now is “${b.T.slice(0,110)}”.`)}).catch(()=>{})}
+$('r').onclick=()=>guess(true);$('k').onclick=()=>guess(false);
+$('x').onclick=()=>{if(i<deck.length-1){i++;show();$('t').textContent=''}else if($('x').textContent==='Score'){const n=score.filter(Boolean).length;$('q').textContent=`${n} of ${deck.length}`;$('st').hidden=true;$('t').textContent=n===deck.length?'Perfect. You could do Verity’s job.':'Now imagine 60 of these at the end of an essay. That is why Verity exists.';$('x').textContent='Deal again'}else deal()};
+let sx=null;$('c').onpointerdown=e=>{sx=e.clientX};addEventListener('pointerup',e=>{if(sx===null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>70)guess(d>0)});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight')guess(true);if(e.key==='ArrowLeft')guess(false)});
+$('ck').onclick=async()=>{const v=$('o').value.trim(),t=$('t');if(v.length<15){t.textContent='Paste the whole citation, title included.';return}t.textContent='Asking Crossref…';try{const b=await crossref(v);t.textContent='';if(b&&b.s>=.8){t.append('That one looks real: ',link(b.doi,b.T.slice(0,140)),'.')}else t.textContent=`No good match in Crossref.${b?` The closest is “${b.T.slice(0,110)}”.`:''} It may be invented, or a book or website that Crossref doesn’t list.`}catch(e){t.textContent='Crossref didn’t answer. Try again in a moment.'}};
+</script></body></html>

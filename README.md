@@ -1,7 +1,6 @@
-<!-- Lit = the system is up. Black = it was just broken.
-     Panels: edit scripts/build-show.mjs, then `npm run build && npm run check`.
-     Live board: game/referee plays each move, scripts/build-game.mjs draws it.
-     Activity panel: redrawn every 6 hours by .github/workflows/live-lab.yml. -->
+<!-- Colour = the system is up. Black = it was just broken.
+     Panels and tiles: scripts/build-show.mjs. Live board: game/referee plays, scripts/build-game.mjs draws.
+     Activity and pull requests: scripts/build-live.mjs, every 6 hours. The games: docs/. -->
 
 <!-- GAME:START (drawn by scripts/build-game.mjs from game/state.json; do not edit by hand) -->
 
@@ -9,29 +8,47 @@
 
 <p align="center"><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20M%20%28node%201%29&amp;body=Press%20Create%20to%20kill%20M1.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/1.svg?v=0-1" width="10.9%" align="top" alt="kill M, node 1"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20A%20%28node%202%29&amp;body=Press%20Create%20to%20kill%20A2.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/2.svg?v=0-1" width="10.9%" align="top" alt="kill A, node 2"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20D%20%28node%203%29&amp;body=Press%20Create%20to%20kill%20D3.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/3.svg?v=0-1" width="10.9%" align="top" alt="kill D, node 3"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20H%20%28node%204%29&amp;body=Press%20Create%20to%20kill%20H4.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/4.svg?v=0-1" width="10.9%" align="top" alt="kill H, node 4"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20A%20%28node%205%29&amp;body=Press%20Create%20to%20kill%20A5.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/5.svg?v=0-1" width="10.9%" align="top" alt="kill A, node 5"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20V%20%28node%206%29&amp;body=Press%20Create%20to%20kill%20V6.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/6.svg?v=0-1" width="10.9%" align="top" alt="kill V, node 6"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20A%20%28node%207%29&amp;body=Press%20Create%20to%20kill%20A7.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/7.svg?v=0-1" width="10.9%" align="top" alt="kill A, node 7"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20N%20%28node%208%29&amp;body=Press%20Create%20to%20kill%20N8.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/8.svg?v=0-1" width="10.9%" align="top" alt="kill N, node 8"></a><a href="https://github.com/Madhavan20906/Madhavan20906/issues/new?title=kill%20P%20%28node%209%29&amp;body=Press%20Create%20to%20kill%20P9.%20The%20referee%20answers%20here%20in%20about%20a%20minute."><img src="assets/live/keys/9.svg?v=0-1" width="10.9%" align="top" alt="kill P, node 9"></a></p>
 
-**Click a letter to kill it.** Each one is a real process in a nine-node [RaftKV](https://github.com/Madhavan20906/RaftKV) cluster whose disks live in this repo. Press **Create** on the issue that opens, and a GitHub Action runs `kill -9` on that node, then redraws this page in about a minute. Kill five and my whole name goes dark until somebody revives it.
+<p align="center"><b>Press a letter.</b> It is a real database process, and you will really kill it. Kill five and I go dark.</p>
 
-Nobody has pressed one yet. You could be the first name in the log.
 
-## Blackout
 
-<a href="https://madhavan20906.github.io/Madhavan20906/"><img src="assets/show/blackout.svg" width="100%" alt="Play Blackout: 60 seconds, 5 nodes, break my database."></a>
-
-**[Play it now](https://madhavan20906.github.io/Madhavan20906/)**, no sign-in needed. It runs RaftKV's actual Raft code in your browser: kill nodes, slice cables, and keep the cluster dark for as long as you can. Scores can't be faked, because the referee replays every move before posting one.
-
-The scoreboard is empty.
+<p align="center"><a href="https://madhavan20906.github.io/Madhavan20906/blackout/"><img src="assets/show/blackout.svg" width="100%" alt="Play Blackout: 60 seconds, 5 nodes, break my database."></a></p>
 
 <!-- GAME:END -->
 
-## Who did this
+<p align="center">
+<a href="https://madhavan20906.github.io/Madhavan20906/plug/"><img src="assets/show/tile-plug.svg" width="49%" align="top" alt="Play Pull the plug: cut the power to LSMDB, my storage engine, at any moment."></a>
+<a href="https://madhavan20906.github.io/Madhavan20906/pack/"><img src="assets/show/tile-pack.svg" width="49%" align="top" alt="Play Pack it: fit more chats into the memory of tinyserve, my LLM inference engine."></a>
+</p>
+<p align="center">
+<a href="https://madhavan20906.github.io/Madhavan20906/fake/"><img src="assets/show/tile-fake.svg" width="49%" align="top" alt="Play Real or fake: spot the invented citation before Verity does."></a>
+<a href="https://madhavan20906.github.io/Madhavan20906/smuggle/"><img src="assets/show/tile-smuggle.svg" width="49%" align="top" alt="Play Smuggle it: get an ID number past Tandem, my privacy guard."></a>
+</p>
 
-I'm a third-year computer science student at Chennai Institute of Technology. I write databases, inference engines and AI tools from scratch, and then I attack them, because a test that can't fail proves nothing.
+<p align="center"><a href="https://github.com/Madhavan20906/RaftKV"><img src="assets/show/dots.svg" width="100%" alt="30,000 dots, one per simulated disaster in RaftKV. None of them lost data."></a></p>
 
-**Looking for** ML systems, infrastructure and applied-AI roles. [madhavan20906@gmail.com](mailto:madhavan20906@gmail.com) or [LinkedIn](https://www.linkedin.com/in/madhavan-p).
+<!-- PRS:START -->
+<p align="center">
+<a href="https://github.com/vllm-project/vllm/pull/76686"><img src="assets/live/pr-1.svg?v=202612220835" width="49%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Tool Parser] Keep whitespace of string arguments in the dots tool parser"></a>
+<a href="https://github.com/vllm-project/vllm/pull/75629"><img src="assets/live/pr-2.svg?v=202612220835" width="49%" align="top" alt="Pull request to vllm-project/vllm: [Bugfix][Kernel] Use int64 offsets in Triton kernels that pass 2**31 elements"></a>
+</p>
+<!-- PRS:END -->
 
-## The attacks I ran
+<p align="center">
+<!-- LIVE:START (cache-busted by scripts/build-live.mjs; don't edit the ?v= values by hand) -->
+<img src="assets/live/pulse.svg?v=202612220835" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
+<!-- LIVE:END -->
+</p>
 
-You've had your turn. These are mine. Open one to watch it.
+<p align="center"><a href="mailto:madhavan20906@gmail.com"><img src="assets/show/hire.svg" width="100%" alt="Hire me. Third-year computer science student in Chennai, looking for ML systems and infrastructure roles. Email madhavan20906@gmail.com."></a></p>
+
+<p align="center"><a href="mailto:madhavan20906@gmail.com">madhavan20906@gmail.com</a> &nbsp; <a href="https://www.linkedin.com/in/madhavan-p">LinkedIn</a> &nbsp; <a href="https://github.com/Madhavan20906?tab=repositories">All repositories</a></p>
+
+<details>
+<summary>The long version, for people who read</summary>
+<br>
+
+### How each one was attacked
 
 <details>
 <summary><b>Cut the network in half.</b> RaftKV, a replicated database in Go</summary>
@@ -89,9 +106,7 @@ Tandem measures which tasks a laptop's own model can handle, routes the rest to 
 [Try it](https://tandem-hybrid.web.app/), [code](https://github.com/Madhavan20906/Tandem), [the measurements](https://github.com/Madhavan20906/Tandem#what-we-found-when-we-measured)
 </details>
 
-## What beat me
-
-The attacks that worked, or that I haven't run yet.
+### What beat me
 
 - **RaftKV:** I planted a stale-read bug and my own chaos test missed it. It needs a sharper attack.
 - **LSMDB:** RocksDB is still faster on every write test, by about 50% on eight-thread durable writes.
@@ -99,22 +114,7 @@ The attacks that worked, or that I haven't run yet.
 - **Verity:** no accuracy numbers until the held-out benchmark has been run.
 - **Tandem:** those 2 leaks. It makes no claim of zero.
 
-## Fixing other people's code
-
-Two open pull requests to [vLLM](https://github.com/vllm-project/vllm), both waiting for review:
-
-- [#75629](https://github.com/vllm-project/vllm/pull/75629) fixes a 32-bit offset overflow in the Triton kernels.
-- [#76686](https://github.com/vllm-project/vllm/pull/76686) fixes whitespace handling in the dots tool parser.
-
-## Still running
-
-<!-- LIVE:START (cache-busted by scripts/build-live.mjs; don't edit the ?v= values by hand) -->
-<img src="assets/live/pulse.svg?v=202612220819" width="100%" alt="Public contributions per week for the last 26 weeks, with this week's commit count and the most recently pushed repo. Redrawn every 6 hours.">
-<!-- LIVE:END -->
-
-<sub>Redrawn every 6 hours from the GitHub API by <a href=".github/workflows/live-lab.yml">this workflow</a>.</sub>
-
-## Everything else
+### Everything else
 
 <details>
 <summary><b>AI that has to ask a human first</b></summary>
@@ -221,3 +221,5 @@ flowchart LR
 
 **Internships:** AI at AGG Technology (Apr to Jun 2026), full stack at Big Bang Boom Solutions (Apr to Jun 2025).<br>
 **Written in** Go, Rust, Python and TypeScript, with PyTorch, Triton, FastAPI, React and Docker around them.
+
+</details>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pull the plug</title><meta name="description" content="Cut the power to a real storage engine at any moment and see what survives."><link rel="stylesheet" href="../toy.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%23FF7A66'/><rect x='4' width='4' height='8'/></svg>">
+<style>:root{--on:#FF7A66}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;min-height:186px;align-content:start}
+#g i{aspect-ratio:1;border:4px solid var(--ink);display:grid;place-items:center;font:900 28px/1 Poster,Impact;font-style:normal}
+#g i.s{background:var(--ink);color:var(--ground)}#g i.x{border-style:dashed;opacity:.55}
+#m{display:flex;gap:1px;height:26px}#m b{flex:1;border:1px solid var(--ink);min-width:0}#m b.d{background:var(--ink)}#m b.l{background:#fff}
+</style></head><body><main>
+<h1>Pull the plug</h1>
+<p class="lead" id="t" aria-live="polite">A database is about to save 40 things. A solid block is a promise: this one is safe. Cut its power whenever you like.</p>
+<div id="g"></div>
+<div class="row"><button class="huge" id="go">Start saving</button><label><input type="checkbox" id="n"> Skip fsync, so it never waits for the disk</label></div>
+<div><div id="m" aria-hidden="true"></div><p id="mt" style="margin-top:8px"></p></div>
+<div class="row"><button class="q" id="all">Try every moment</button></div>
+</main>
+<footer><a href="../">All five games</a><a href="https://github.com/Madhavan20906/LSMDB">LSMDB on GitHub</a><a href="../pack/">Next: Pack it</a></footer>
+<script>
+const $=i=>document.getElementById(i);let D,run=0,op=0,busy=false,tried={fsync:new Map,none:new Map};const mode=()=>$('n').checked?'none':'fsync',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;map()});
+const draw=(k,open,gone=0)=>{let h='';for(let i=1;i<=k;i++)h+=`<i class="s">${i}</i>`;if(open)h+=`<i>${k+1}</i>`;for(let i=1;i<=gone;i++)h+=`<i class="x">${k+i}</i>`;$('g').innerHTML=h};
+function map(){const R=D[mode()],T=tried[mode()];$('m').innerHTML=R.map((_,i)=>`<b class="${T.has(i)?(T.get(i)?'l':'d'):''}"></b>`).join('');const lost=[...T.values()].filter(Boolean).length;
+ $('mt').textContent=T.size?`${T.size} of ${R.length} moments tried. ${lost?`Data was lost at ${lost} of them.`:'No promise broken.'}`:`${R.length} moments when the power can die. You have tried none.`}
+function start(){busy=false;document.body.className='';op=0;$('go').textContent='Pull the plug';$('t').textContent=$('n').checked?'It says “saved” right away, without waiting for the disk.':'Saving. Each block waits for the disk before it turns solid.';clearInterval(run);
+ run=setInterval(()=>{const R=D[mode()];if(op>=R.length-1){pull();return}op++;draw(R[op][0],R[op][0]<40)},$('n').checked?120:75)}
+function pull(){if(busy)return;busy=true;clearInterval(run);run=0;const R=D[mode()],[a,f]=R[op];tried[mode()].set(op,a-f);document.body.className='dark';$('g').innerHTML='';$('t').textContent='';$('go').disabled=true;navigator.vibrate&&navigator.vibrate(60);
+ setTimeout(()=>{document.body.className='';$('go').disabled=false;$('go').textContent='Again';draw(f,false,a-f);map();
+  $('t').textContent=a===0?'You cut it before it had promised anything. It woke up empty and healthy.':a===f?`It promised ${a}. It woke up with ${f}. Nothing lost.`:`It said “saved” ${a} times. It woke up with ${f}. ${a-f} gone, and that is what fsync is for.`;busy=false},calm?300:1300)}
+$('go').onclick=()=>{if(!D)return;run?pull():start()};
+$('n').onchange=()=>{clearInterval(run);run=0;$('go').textContent='Start saving';$('g').innerHTML='';map();$('t').textContent=$('n').checked?'Now it answers without waiting. Faster, and a lie if the power goes.':'Now it waits for the disk before it promises.'};
+$('all').onclick=()=>{clearInterval(run);run=0;const R=D[mode()],T=tried[mode()];let i=0,lost=0,sum=0;$('go').textContent='Start saving';const id=setInterval(()=>{const[a,f]=R[i];T.set(i,a-f);sum+=a-f;if(a-f)lost++;draw(f,false,a-f);map();if(++i>=R.length){clearInterval(id);$('t').textContent=lost?`${R.length} power cuts. ${lost} of them lost data, ${sum} saves in total.`:`${R.length} power cuts, one at every possible moment. 0 lost.`}},calm?5:28)};
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('go').click()}});
+</script><!-- data.json was recorded from the real engine: game/plug/plug.rs --></body></html>
