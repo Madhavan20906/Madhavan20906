@@ -1,14 +1,14 @@
 {
- "stamp": "2026-12-24 04:00 UTC",
+ "stamp": "2026-12-24 13:00 UTC",
  "data": {
   "now": {
-   "name": "Verity",
-   "desc": "Verity verifies every citation in an essay or paper. It checks that each source exists, that the reference details are correct, that the paper hasn't been retracted, and that the source actually supports the claim it's cited for, backing every verdict with a verified quote. Verification, not accusation: no AI detection, just evidence.",
-   "lang": "Python",
+   "name": "inference-contrib-notes",
+   "desc": "Engineering notes behind my open-source contributions to vLLM, the LLM inference engine. Issue folders hold root-cause analysis, design doc, patch, repro scripts and test results. Covers int32 overflow in Triton attention kernels, KV-cache offload, attention metadata and tool-call parsing, plus scheduler and KV-offload fuzzers.",
+   "lang": "Jupyter Notebook",
    "pushed": "2026-12-24"
   },
   "week": {
-   "commits": 155,
+   "commits": 158,
    "repos": 6,
    "langs": [
     [
@@ -17,7 +17,7 @@
     ],
     [
      "Jupyter Notebook",
-     26
+     29
     ],
     [
      "Python",
@@ -254,10 +254,10 @@
    },
    {
     "day": "2026-12-20",
-    "n": 116
+    "n": 119
    }
   ],
-  "total": 1343,
+  "total": 1346,
   "days": [
    [
     "2026-07-12",
@@ -921,7 +921,7 @@
    ],
    [
     "2026-12-24",
-    6
+    9
    ]
   ],
   "prs": [
