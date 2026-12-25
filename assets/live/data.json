@@ -1,14 +1,14 @@
 {
- "stamp": "2026-12-25 12:00 UTC",
+ "stamp": "2026-12-25 22:00 UTC",
  "data": {
   "now": {
    "name": "Bugspotter",
-   "desc": "Finds the consistent wrong rule behind a student's maths mistakes, redraws their working, and picks the problem that proves it.",
+   "desc": "Finds the wrong rule behind a student's maths mistakes and groups a whole class by reason, not mark. 64 misconceptions in subtraction, fractions and decimals run as code; adaptive Bayesian diagnosis redraws the student's working. Detective mode for students. Free, in-browser.",
    "lang": "JavaScript",
    "pushed": "2026-12-25"
   },
   "week": {
-   "commits": 190,
+   "commits": 205,
    "repos": 6,
    "langs": [
     [
@@ -21,11 +21,11 @@
     ],
     [
      "Jupyter Notebook",
-     32
+     33
     ],
     [
      "JavaScript",
-     9
+     23
     ],
     [
      "HTML",
@@ -254,10 +254,10 @@
    },
    {
     "day": "2026-12-20",
-    "n": 152
+    "n": 167
    }
   ],
-  "total": 1379,
+  "total": 1394,
   "days": [
    [
     "2026-07-12",
@@ -925,7 +925,7 @@
    ],
    [
     "2026-12-25",
-    10
+    25
    ]
   ],
   "prs": [
