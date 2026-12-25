@@ -1,14 +1,14 @@
 {
- "stamp": "2026-12-25 04:00 UTC",
+ "stamp": "2026-12-25 12:00 UTC",
  "data": {
   "now": {
-   "name": "Verity",
-   "desc": "Verity verifies every citation in an essay or paper. It checks that each source exists, that the reference details are correct, that the paper hasn't been retracted, and that the source actually supports the claim it's cited for, backing every verdict with a verified quote. Verification, not accusation: no AI detection, just evidence.",
-   "lang": "Python",
+   "name": "Bugspotter",
+   "desc": "Finds the consistent wrong rule behind a student's maths mistakes, redraws their working, and picks the problem that proves it.",
+   "lang": "JavaScript",
    "pushed": "2026-12-25"
   },
   "week": {
-   "commits": 182,
+   "commits": 190,
    "repos": 6,
    "langs": [
     [
@@ -17,19 +17,19 @@
     ],
     [
      "Python",
-     43
+     47
     ],
     [
      "Jupyter Notebook",
      32
     ],
     [
-     "HTML",
-     8
+     "JavaScript",
+     9
     ],
     [
-     "JavaScript",
-     5
+     "HTML",
+     8
     ]
    ]
   },
@@ -254,10 +254,10 @@
    },
    {
     "day": "2026-12-20",
-    "n": 144
+    "n": 152
    }
   ],
-  "total": 1371,
+  "total": 1379,
   "days": [
    [
     "2026-07-12",
@@ -925,7 +925,7 @@
    ],
    [
     "2026-12-25",
-    2
+    10
    ]
   ],
   "prs": [
