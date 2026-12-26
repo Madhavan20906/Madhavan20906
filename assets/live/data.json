@@ -1,27 +1,27 @@
 {
- "stamp": "2026-12-25 22:00 UTC",
+ "stamp": "2026-12-26 04:00 UTC",
  "data": {
   "now": {
-   "name": "Bugspotter",
-   "desc": "Finds the wrong rule behind a student's maths mistakes and groups a whole class by reason, not mark. 64 misconceptions in subtraction, fractions and decimals run as code; adaptive Bayesian diagnosis redraws the student's working. Detective mode for students. Free, in-browser.",
-   "lang": "JavaScript",
-   "pushed": "2026-12-25"
+   "name": "inference-contrib-notes",
+   "desc": "Engineering notes behind my open-source contributions to vLLM, the LLM inference engine. Issue folders hold root-cause analysis, design doc, patch, repro scripts and test results. Covers int32 overflow in Triton attention kernels, KV-cache offload, attention metadata and tool-call parsing, plus scheduler and KV-offload fuzzers.",
+   "lang": "Jupyter Notebook",
+   "pushed": "2026-12-26"
   },
   "week": {
-   "commits": 205,
-   "repos": 6,
+   "commits": 192,
+   "repos": 5,
    "langs": [
     [
      "TypeScript",
-     94
+     90
     ],
     [
      "Python",
-     47
+     46
     ],
     [
      "Jupyter Notebook",
-     33
+     25
     ],
     [
      "JavaScript",
@@ -254,10 +254,10 @@
    },
    {
     "day": "2026-12-20",
-    "n": 167
+    "n": 170
    }
   ],
-  "total": 1394,
+  "total": 1397,
   "days": [
    [
     "2026-07-12",
@@ -925,7 +925,11 @@
    ],
    [
     "2026-12-25",
-    25
+    26
+   ],
+   [
+    "2026-12-26",
+    2
    ]
   ],
   "prs": [
