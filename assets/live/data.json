@@ -1,15 +1,15 @@
 {
- "stamp": "2027-01-01 05:00 UTC",
+ "stamp": "2027-01-01 14:00 UTC",
  "data": {
   "now": {
-   "name": "inference-contrib-notes",
-   "desc": "Engineering notes behind my open-source contributions to vLLM, the LLM inference engine. Issue folders hold root-cause analysis, design doc, patch, repro scripts and test results. Covers int32 overflow in Triton attention kernels, KV-cache offload, attention metadata and tool-call parsing, plus scheduler and KV-offload fuzzers.",
-   "lang": "Jupyter Notebook",
-   "pushed": "2026-12-26"
+   "name": "runs-small",
+   "desc": "Size-true virtual try-on: measure a shirt you own from one photo beside an A4 sheet (homography), score garment-to-garment fit with cut-agnostic logic, render via Clothsy AI with database-free HMAC idempotency caching, and audit each result in-browser with MediaPipe pose/segmentation masks and CIEDE2000 checks for face, shape, colour, and hem.",
+   "lang": "TypeScript",
+   "pushed": "2027-01-01"
   },
   "week": {
-   "commits": 29,
-   "repos": 3,
+   "commits": 32,
+   "repos": 4,
    "langs": [
     [
      "JavaScript",
@@ -22,10 +22,18 @@
     [
      "Python",
      5
+    ],
+    [
+     "TypeScript",
+     3
     ]
    ]
   },
   "shipped": [
+   {
+    "name": "runs-small",
+    "created": "2027-01-01"
+   },
    {
     "name": "Bugspotter",
     "created": "2026-12-22"
@@ -33,10 +41,6 @@
    {
     "name": "Redline",
     "created": "2026-12-18"
-   },
-   {
-    "name": "rtklib-qnx",
-    "created": "2026-12-13"
    }
   ],
   "weeks": [
@@ -242,14 +246,14 @@
    },
    {
     "day": "2026-12-20",
-    "n": 171
+    "n": 172
    },
    {
     "day": "2026-12-27",
-    "n": 0
+    "n": 4
    }
   ],
-  "total": 1398,
+  "total": 1403,
   "days": [
    [
     "2026-07-19",
@@ -881,7 +885,7 @@
    ],
    [
     "2026-12-23",
-    11
+    12
    ],
    [
     "2026-12-24",
@@ -917,7 +921,7 @@
    ],
    [
     "2027-01-01",
-    0
+    4
    ]
   ],
   "prs": [
